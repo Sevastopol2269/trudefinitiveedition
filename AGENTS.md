@@ -1,6 +1,6 @@
 # Instructions for coding agents (Claude Code, Codex, …)
 
-Project: PC port of the Xbox 360 DLC of *Tomb Raider: Underworld* (DLC1 "Beneath the Ashes", DLC2 "Lara's Shadow") through ModLoader. Read this file first, then the docs in the order below. The human you work with decides the direction and does the in-game testing; you do the investigation and the implementation.
+Project: this repository's `definitive-edition` branch is Sevastopol2269's parallel *Tomb Raider: Underworld* project. It builds on the Xbox 360 DLC PC port but keeps base-game enhancements separate from `andrearicci93/trudlcport`. Read [docs/DEFINITIVE_EDITION.md](docs/DEFINITIVE_EDITION.md) for scope, current evidence, and regression safety. Read this file first for the port's existing rules. The human you work with decides the direction and does the in-game testing; you do the investigation and the implementation.
 
 ## Read first (in this order)
 1. `README.md`: what the project is and what is supported.

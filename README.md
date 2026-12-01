@@ -1,4 +1,6 @@
-# trudlcport
+# Tomb Raider: Underworld - Definitive Edition
+
+This is Sevastopol2269's parallel project for base-game enhancements, built on the DLC-port work. The `definitive-edition` branch is kept separate from this repository's `main`; its DLC-port base is fast-forwarded from `andrearicci93/trudlcport` at `506975c`. The feature scope, evidence status, and safety rules are in [docs/DEFINITIVE_EDITION.md](docs/DEFINITIVE_EDITION.md).
 
 This project ports the **Xbox 360-only DLC of Tomb Raider: Underworld** to the **Steam PC game**, with no emulator:
 

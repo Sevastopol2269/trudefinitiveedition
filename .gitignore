@@ -7,5 +7,10 @@ __pycache__/
 *.mul
 *.dmp
 *.pkl
+*.asi
+*.obj
+*.lib
+*.exp
+build/
 .DS_Store
 work/baseline/
