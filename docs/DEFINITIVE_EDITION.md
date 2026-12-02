@@ -48,3 +48,7 @@ call plugins\build_plugin.cmd TruShadowRes
 
 The script targets x86 and writes build outputs under the ignored `build\` directory. A successful build alone
 does not establish that a plugin is safe or verified in game.
+
+To build all three source snapshots in one command, run `call plugins\build_all.cmd`. For output locations,
+compatibility caveats, and manual install/rollback guidance, see [PLUGIN_INSTALL.md](./PLUGIN_INSTALL.md). The
+build helper does not install files into a game folder.
