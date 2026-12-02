@@ -35,7 +35,8 @@ The FlashShadow build also copies its `profiles/` reference files. Keep build ou
 
 Current status matters when choosing what to test:
 
-- **TruAspect:** the imported v21 camera path has an owner-reported in-game verification; DLC/credits and other UI
+- **TruAspect:** the imported v21 camera path has an owner-reported in-game verification. The owner confirms credits
+  have worked correctly for a long time; they are not an outstanding aspect test. Some non-credit DLC and other UI
   cases remain open. See [the feature notes](../plugins/TruAspect/README.md).
 - **TruFlashShadow:** this snapshot is not a verified release; the 0.7.4 reattach attempt failed in game. Its INIs
   are disabled by default, and the Xbox profile is unverified.

@@ -43,9 +43,10 @@ The D-4 work log records these owner-reported milestones:
   camera so shooting/gameplay cameras are not changed.
 - The outfit preview and five loading screens were owner-tested at 32:9. The 21:9 loading-screen path remains stock.
 
-Remaining checks include DLC/credits presentation and PDA menu text layout; a candidate PDA adjustment had no visible
-effect. The 16 ms UI scale worker validates object pointers and names before writing, but an object-lifetime race is
-still a risk to account for in future testing. See the project status in `docs/DEFINITIVE_EDITION.md`.
+The owner confirms credits have worked correctly for a long time; their stock handling is not an outstanding aspect
+test. Remaining checks include non-credit DLC presentation and PDA menu text layout; a candidate PDA adjustment had no
+visible effect. The 16 ms UI scale worker validates object pointers and names before writing, but an object-lifetime
+race is still a risk to account for in future testing. See the project status in `docs/DEFINITIVE_EDITION.md`.
 
 
 ## Outfit preview and loading crop (v19-v20)
