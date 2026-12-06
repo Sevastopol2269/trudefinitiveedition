@@ -6,7 +6,8 @@ Any future live install or overwrite still requires your explicit approval.
 
 ## Build
 
-Install Visual Studio 2022 Build Tools with the C++ x86 toolchain, then run from the repository root:
+Install 32-bit MinGW-w64/MSYS2 `mingw32` and Visual Studio 2022 Build Tools with the C++ x86 toolchain, then run
+from the repository root:
 
 ```bat
 call plugins\build_all.cmd
@@ -35,9 +36,9 @@ The FlashShadow build also copies its `profiles/` reference files. Keep build ou
 
 Current status matters when choosing what to test:
 
-- **TruAspect:** the imported v21 camera path has an owner-reported in-game verification. The owner confirms credits
-  have worked correctly for a long time; they are not an outstanding aspect test. Some non-credit DLC and other UI
-  cases remain open. See [the feature notes](../plugins/TruAspect/README.md).
+- **TruAspect:** the v24g source targets GOG 1.1; the owner confirms all FMVs work and pause/sub-menu dimming,
+  including tailoring/concept-art menus, is fixed at both 21:9 and 32:9. D-4 is complete. See
+  [the feature notes](../plugins/TruAspect/README.md).
 - **TruFlashShadow:** this snapshot is not a verified release; the 0.7.4 reattach attempt failed in game. Its INIs
   are disabled by default, and the Xbox profile is unverified.
 - **TruShadowRes:** this snapshot is experimental and unconfirmed in game; its INI is disabled by default.

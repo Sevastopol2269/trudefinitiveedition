@@ -1546,7 +1546,7 @@ DWORD WINAPI UiScaleTickThread(LPVOID) {
             }
             if (!valid) { InterlockedExchange(&g_uiRegistry[i].obj, 0); continue; }
             if (kind == 1) {
-                // Universal loading_bg_* crop: +0xE4 = 1.5 at 32:9 (owner-verified on dungeon and Thailand 2026-11-30; Mexico pending test).
+                // Universal loading_bg_* crop: +0xE4 = 1.5 at 32:9 (owner-verified on dungeon and Thailand 2026-11-30).
                 // Other ratios write nothing, so unverified arts keep their stock E4. E0 untouched.
                 if (wide && ratio >= 30000) *reinterpret_cast<volatile float *>(obj + 0xE4) = 1.5f;
             } else if (kind == 2) {

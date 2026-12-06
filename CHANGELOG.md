@@ -6,7 +6,7 @@
 
 | Build | Area | Change | Status |
 |---|---|---|---|
-| v24g_subdim2 | Ultrawide aspect support | Synchronize the TruAspect source and INI with the D-4 v24g implementation: 21:9/32:9 selectors and persistence, FMV/cutscene handling, and ultrawide UI fixes. Add the MinGW build entry point and update compatibility/evidence notes. No game binaries or PDA artwork included. | Owner-reported in-game testing on GOG 1.1; final tailoring/concept-art sub-menu dim recheck at both ratios remains pending. Build not rerun in this checkout (MinGW unavailable). |
+| v24g_subdim2 | Ultrawide aspect support | Synchronize the TruAspect source and INI with the D-4 v24g implementation: 21:9/32:9 selectors and persistence, FMV/cutscene handling, and ultrawide UI fixes. Route TruAspect through the MinGW build in `build_all.cmd`. No game binaries or PDA artwork included. | Owner confirms all FMVs and pause/sub-menu dimming work at both ultrawide ratios on GOG 1.1; D-4 complete. Build not rerun in this checkout (MinGW unavailable). |
 
 ## B282 — Nov 2026 (Windows, native D3D9; kit not published)
 

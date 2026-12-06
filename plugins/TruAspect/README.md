@@ -26,8 +26,8 @@ MinGW compiler is unavailable in the current environment.
   are revisited.
 - On aspects above 2:1, crops the embedded matte only for the observed base-game non-credit FMV names
   `prevontr`, `medsea_loop`, `intro`, and `explode`. Credits and unrecognized names keep stock handling. The
-  64:27 active image fills the viewport; at 32:9 it retains that shape with side pillars. Non-credit DLC FMVs
-  have not been verified.
+  64:27 active image fills the viewport; at 32:9 it retains that shape with side pillars. The owner confirms all
+  FMVs work with the patch on the tested GOG 1.1 build.
 - Preserves the scripted cutscene camera's selected FOV and corrects a stale projection aspect without changing
   the gameplay camera.
 - Applies aspect-specific UI handling for loading backgrounds, outfit previews, the legal/start screen, the PDA
@@ -40,11 +40,9 @@ and keeps stock PDA behavior. TexMod may also override the PDA background.
 
 ## Evidence and remaining checks
 
-The D-4 notes record owner testing on the GOG 1.1 build: the aspect choices in both selectors, base-game FMVs,
-21:9/32:9 switching, scripted-camera behavior, and multiple UI paths. The owner marked the D-4 work complete after
-the v24g build was installed. However, the final v24g change broadened the sub-menu dim matcher; the handoff still
-records a tailoring/concept-art sub-menu recheck at both 21:9 and 32:9 as pending. Do not describe that specific
-final-build check as verified.
+The owner confirms all FMVs work with the patch and the pause/sub-menu dimming, including tailoring and concept-art
+menus, is fixed at both 21:9 and 32:9. D-4 is complete on the tested GOG 1.1 build. The Steam executable has not
+been validated with this source.
 
 The 16 ms UI scale worker checks an object's vtable and resource name before writing, but a stale-object race
 remains theoretically possible. The source also retains explicitly enabled diagnostic hooks; keep

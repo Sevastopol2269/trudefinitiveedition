@@ -12,7 +12,7 @@ port or parity changes with the upstream maintainers; keep base-game enhancement
 
 | Feature | Imported state | Evidence and limitations |
 |---|---|---|
-| TruAspect | v24g source, INI, build script, and feature notes | D-4 notes record owner testing on the GOG 1.1 executable: 21:9/32:9 choices in both selectors, base-game FMVs, camera behavior, and multiple UI paths. The final v24g sub-menu dim matcher was not rechecked in tailoring/concept-art menus at both ratios. Non-credit DLC FMVs are unverified; the UI tick worker's pointer checks do not eliminate a possible object-lifetime race. Steam compatibility is unverified. |
+| TruAspect | v24g source, INI, build script, and feature notes | Owner-confirmed on the tested GOG 1.1 executable: all FMVs work; 21:9/32:9 choices are available in both selectors; pause and sub-menu dimming, including tailoring/concept-art menus, works at both ratios. D-4 is complete. The UI tick worker's pointer checks do not eliminate a possible object-lifetime race. Steam compatibility is unverified. |
 | TruFlashShadow | Source 0.7.4, test INI, and Xbox profile | The 0.7.4 reattach attempt failed in game; the last recorded interim install used 0.7.3. The imported INIs are disabled by default. The Xbox profile is not yet verified in game. |
 | TruShadowRes | Source 0.3 and INI | Offline-checked draft, disabled by default, not confirmed in game. Enlarging the atlas caused doubled shadows due to shader filter spacing; `BigAtlas` and `SunSize` remain off. |
 | TruFrameStep | Not imported in this batch | The separate D-6 record describes a compiled and statically validated 0.1 draft that has never been installed or run. Revisit only after the measure-only approach and its risks are reviewed. |
@@ -20,7 +20,7 @@ port or parity changes with the upstream maintainers; keep base-game enhancement
 These are source snapshots, not a release or an install package. No `.asi`, game executable, game data, extracted
 assets, logs, dumps, or private install state is included. TruAspect is synchronized to the v24g source/config
 used for the D-4 GOG 1.1 tests; the external PDA artwork is not included. Do not treat those GOG results as Steam
-compatibility evidence, or describe the final v24g tailoring/concept-art dim check as verified.
+compatibility evidence.
 
 ## Regression and install safety
 
@@ -49,8 +49,8 @@ call plugins\build_plugin.cmd TruFlashShadow
 call plugins\build_plugin.cmd TruShadowRes
 ```
 
-The script targets x86 and writes build outputs under the ignored `build\` directory. A successful build alone
-does not establish that a plugin is safe or verified in game.
+The aggregate `plugins\build_all.cmd` uses both toolchains and writes x86 build outputs under the ignored `build\`
+directory. A successful build alone does not establish that a plugin is safe or verified in game.
 
 To build all three source snapshots in one command, run `call plugins\build_all.cmd`. For output locations,
 compatibility caveats, and manual install/rollback guidance, see [PLUGIN_INSTALL.md](./PLUGIN_INSTALL.md). The
