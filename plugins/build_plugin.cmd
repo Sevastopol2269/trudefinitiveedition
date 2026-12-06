@@ -2,7 +2,7 @@
 setlocal
 
 if "%~1"=="" (
-    echo Usage: call plugins\build_plugin.cmd ^<TruAspect^|TruFlashShadow^|TruShadowRes^>
+    echo Usage: call plugins\build_plugin.cmd ^<TruFlashShadow^|TruShadowRes^>
     exit /b 2
 )
 

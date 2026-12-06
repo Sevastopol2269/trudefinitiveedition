@@ -64,3 +64,15 @@ bit 2 (`je` at `0x50fc32 / 0x50fd10 / 0x50fe2f`); (4) `PCRenderTerrain` draw `0x
 per part through a 128-bit caster mask (part record `+0x18..+0x24`) without the flashlight's bit. Opening all four
 in memory (`work/ws/flashlight_shadow`, TruFlashShadow 0.5) gives Xbox-like flashlight shadows. Xbox and PC both
 switch flashlight shadows off per lighting zone (Croft Manor start, Mexico tunnel): not a port issue.
+
+## TruAspect ultrawide support (GOG 1.1)
+
+- **In game (owner-reported):** 21:9 (64:27, registry value `23703`) and 32:9 (`35556`) are available in both the
+  setup dialog and in-game selector. All FMVs work with the patch on the tested GOG 1.1 build; live aspect
+  switching was also tested. Pause/sub-menu dimming, including tailoring/concept-art menus, works at both ratios;
+  D-4 is complete.
+- **Offline (source):** FMV cropping is restricted to `prevontr`, `medsea_loop`, `intro`, and `explode`; credits
+  and unrecognized names retain stock handling. The aspect and UI hooks validate expected GOG 1.1 code before
+  patching process memory.
+- The D-4 notes record camera and multiple UI paths as owner-tested. The owner confirms the final v24g
+  tailoring/concept-art sub-menu dim fix at both ratios.

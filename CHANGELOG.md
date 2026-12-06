@@ -2,6 +2,12 @@
 
 "Played" means the project owner ran it in game (Windows 11 VM). "Offline" means it was checked only with static gates and data comparisons against the Xbox/PC originals and has **not yet been seen in game**.
 
+## TruAspect v24g — Dec 6 2026 (base-game enhancement; source only)
+
+| Build | Area | Change | Status |
+|---|---|---|---|
+| v24g_subdim2 | Ultrawide aspect support | Synchronize the TruAspect source and INI with the D-4 v24g implementation: 21:9/32:9 selectors and persistence, FMV/cutscene handling, and ultrawide UI fixes. Route TruAspect through the MinGW build in `build_all.cmd`. No game binaries or PDA artwork included. | Owner confirms all FMVs and pause/sub-menu dimming work at both ultrawide ratios on GOG 1.1; D-4 complete. Build not rerun in this checkout (MinGW unavailable). |
+
 ## B282 — Nov 2026 (Windows, native D3D9; kit not published)
 
 | Build | Area | Change | Status |
