@@ -12,23 +12,21 @@ port or parity changes with the upstream maintainers; keep base-game enhancement
 
 | Feature | Imported state | Evidence and limitations |
 |---|---|---|
-| TruAspect | Current local C++ source, INI, and feature notes | Strong owner-reported in-game progress: 21:9/32:9 choices verified in both the in-game selector and standalone setup dialog; base-game Bink behavior and 21:9/32:9 switching verified; cutscene FOV scaling verified at both ratios, with the v21 camera-only guard reported to preserve gameplay and shooting cameras; outfit preview and five loading screens tested at 32:9 (stock behavior at 21:9). The owner confirms credits have worked correctly for a long time; they are not an outstanding aspect test. Remaining: PDA menu text positioning did not respond to the tested candidate adjustment; some non-credit DLC and UI cases need separate confirmation. The UI tick worker's pointer checks do not eliminate a possible object-lifetime race. |
+| TruAspect | v24g source, INI, build script, and feature notes | D-4 notes record owner testing on the GOG 1.1 executable: 21:9/32:9 choices in both selectors, base-game FMVs, camera behavior, and multiple UI paths. The final v24g sub-menu dim matcher was not rechecked in tailoring/concept-art menus at both ratios. Non-credit DLC FMVs are unverified; the UI tick worker's pointer checks do not eliminate a possible object-lifetime race. Steam compatibility is unverified. |
 | TruFlashShadow | Source 0.7.4, test INI, and Xbox profile | The 0.7.4 reattach attempt failed in game; the last recorded interim install used 0.7.3. The imported INIs are disabled by default. The Xbox profile is not yet verified in game. |
 | TruShadowRes | Source 0.3 and INI | Offline-checked draft, disabled by default, not confirmed in game. Enlarging the atlas caused doubled shadows due to shader filter spacing; `BigAtlas` and `SunSize` remain off. |
 | TruFrameStep | Not imported in this batch | The separate D-6 record describes a compiled and statically validated 0.1 draft that has never been installed or run. Revisit only after the measure-only approach and its risks are reviewed. |
 
 These are source snapshots, not a release or an install package. No `.asi`, game executable, game data, extracted
-assets, logs, dumps, or private install state is included. The imported TruAspect source includes the v21
-scripted-camera restriction that was uncommitted in its source worktree; the D-4 log records the owner-reported
-in-game result on 2026-12-01. The imported INI enables this verified path. Keep the remaining limitations above
-visible when reviewing or publishing it.
+assets, logs, dumps, or private install state is included. TruAspect is synchronized to the v24g source/config
+used for the D-4 GOG 1.1 tests; the external PDA artwork is not included. Do not treat those GOG results as Steam
+compatibility evidence, or describe the final v24g tailoring/concept-art dim check as verified.
 
 ## Regression and install safety
 
 - Do not install or overwrite files in a game folder as part of repository work.
-- Keep unverified experimental plugins and paths disabled by default. The imported TruAspect v21 camera path is
-  enabled in its INI based on the owner-reported in-game verification above. Do not treat compilation or static
-  checks as gameplay verification.
+- Keep unverified experimental plugins and paths disabled by default. Do not treat compilation or static checks
+  as gameplay verification.
 - Before any future live test, make and verify a restorable backup of the current executable, mods, plugin files,
   configuration, and relevant state. Change one feature at a time; record the exact build, settings, test route,
   outcome, and rollback procedure.
@@ -38,10 +36,15 @@ visible when reviewing or publishing it.
 
 ## Building imported plugins
 
-With Visual Studio 2022 Build Tools installed, run from the repository root:
+TruAspect uses 32-bit MinGW-w64/MSYS2 `mingw32`; from the repository root:
 
 ```bat
-call plugins\build_plugin.cmd TruAspect
+call plugins\TruAspect\build_gcc.cmd <build-name>
+```
+
+The other imported plugins use Visual Studio 2022 Build Tools:
+
+```bat
 call plugins\build_plugin.cmd TruFlashShadow
 call plugins\build_plugin.cmd TruShadowRes
 ```
