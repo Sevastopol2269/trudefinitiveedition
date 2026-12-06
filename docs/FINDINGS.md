@@ -54,16 +54,20 @@ Detail: `docs/ENGINE.md` 14.1.
 Detail: `docs/ENGINE.md` 13.5.
 * Melee attack records (0x21c B + s16 list) that the game reaches only through a follow-up link (`+0x1c8`) have no base twin, so the converter typed them by the learned table; a wrong `+0x78` {type, anim} freezes the enemy (seen in game). Typed by a table from the base game pairs: 12 652 words, 0 contradicting (offline, `tools/melee_link_record_fix.py proof`). B281: 8 words in 3 DLC 2 thrall DRMs; `fix` then `scan` pass (offline).
 
-## Flashlight shadows (PC, verified in game on GOG, Nov 2026)
+## Flashlight shadows (PC, owner-tested on GOG `B270_acqua`, Dec 2026)
 
-The PC flashlight data already has the Xbox shadow spot light (`g_personal_light` DTP 3404, entry 3 = record 3407,
-spot, shadow on; identical on PC and Xbox). Four PC code gates stop its shadow: (1) the cast bit PCRenderLight `+0xc5`
-bit 2 is cleared after creation; (2) the flashlight is never in the shadow list passed by SetLights `0x5076a0` ->
-`0x505530` (call at `0x5076c2`); (3) static batches `0x50f7c0` register as casters (`0x504ee0`) only with data flag
-bit 2 (`je` at `0x50fc32 / 0x50fd10 / 0x50fe2f`); (4) `PCRenderTerrain` draw `0x5128b0` (vtable slot `0x8499c8`) casts
-per part through a 128-bit caster mask (part record `+0x18..+0x24`) without the flashlight's bit. Opening all four
-in memory (`work/ws/flashlight_shadow`, TruFlashShadow 0.5) gives Xbox-like flashlight shadows. Xbox and PC both
-switch flashlight shadows off per lighting zone (Croft Manor start, Mexico tunnel): not a port issue.
+- **Offline:** PC already has the Xbox shadow-casting spot light (`g_personal_light` DTP 3404, record 3407), but
+  four PC code gates prevent its shadow: the light's cast bit is cleared; it is omitted from the shadow-light list;
+  unmarked static batches are rejected as casters; and terrain part masks omit its bit.
+- **In game (owner-reported):** the Xbox-accurate TruFlashShadow 0.7.1 profile passed on the GOG `B270_acqua`
+  test install and was compared with Xbox behavior. Keep the stock zone behavior: flashlight shadows turn off in
+  bright zones as on Xbox.
+- **Hard beam cut:** `StaticAllCast=0` removes the artificial straight cut. The earlier broad caster setting forced
+  unmarked surfaces into the flashlight shadow; the Xbox reference has no hard cut.
+- High-speed flashlight flicker is also present on Xbox; it is not classified as a PC-only defect.
+- Lara/body/gear shadow exclusion remains an ongoing bugfix and is not implemented by the tested profile.
+- The fork's checked-in plugin source is 0.7.4, while the owner-tested profile was 0.7.1. Do not treat the current
+  0.7.4 source/config combination as runtime-verified. Steam remains untested.
 
 ## TruAspect ultrawide support (GOG 1.1)
 

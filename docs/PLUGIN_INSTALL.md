@@ -39,8 +39,9 @@ Current status matters when choosing what to test:
 - **TruAspect:** the v24g source targets GOG 1.1; the owner confirms all FMVs work and pause/sub-menu dimming,
   including tailoring/concept-art menus, is fixed at both 21:9 and 32:9. D-4 is complete. See
   [the feature notes](../plugins/TruAspect/README.md).
-- **TruFlashShadow:** this snapshot is not a verified release; the 0.7.4 reattach attempt failed in game. Its INIs
-  are disabled by default, and the Xbox profile is unverified.
+- **TruFlashShadow:** the owner-tested GOG `B270_acqua` result used the Xbox-accurate profile with ASI 0.7.1.
+  The checked-in 0.7.4 source/config has not had a parity regression test; keep its INIs disabled. See
+  [the feature notes](../plugins/TruFlashShadow/README.md).
 - **TruShadowRes:** this snapshot is experimental and unconfirmed in game; its INI is disabled by default.
 
 Do not treat the disabled experimental configurations as ready-to-use profiles.

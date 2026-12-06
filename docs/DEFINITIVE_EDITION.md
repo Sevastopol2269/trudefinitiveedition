@@ -13,7 +13,7 @@ port or parity changes with the upstream maintainers; keep base-game enhancement
 | Feature | Imported state | Evidence and limitations |
 |---|---|---|
 | TruAspect | v24g source, INI, build script, and feature notes | Owner-confirmed on the tested GOG 1.1 executable: all FMVs work; 21:9/32:9 choices are available in both selectors; pause and sub-menu dimming, including tailoring/concept-art menus, works at both ratios. D-4 is complete. The UI tick worker's pointer checks do not eliminate a possible object-lifetime race. Steam compatibility is unverified. |
-| TruFlashShadow | Source 0.7.4, test INI, and Xbox profile | The 0.7.4 reattach attempt failed in game; the last recorded interim install used 0.7.3. The imported INIs are disabled by default. The Xbox profile is not yet verified in game. |
+| TruFlashShadow | Source 0.7.4, test INI, and Xbox profile | Owner-tested on GOG `B270_acqua` with the Xbox-accurate profile on ASI 0.7.1: `StaticAllCast=0` removes the hard cut, and stock zone behavior matches Xbox. The checked-in 0.7.4 source/config has not had a parity regression test; its INIs remain disabled. Lara/body/gear exclusion is ongoing and not implemented; Steam is untested. |
 | TruShadowRes | Source 0.3 and INI | Offline-checked draft, disabled by default, not confirmed in game. Enlarging the atlas caused doubled shadows due to shader filter spacing; `BigAtlas` and `SunSize` remain off. |
 | TruFrameStep | Not imported in this batch | The separate D-6 record describes a compiled and statically validated 0.1 draft that has never been installed or run. Revisit only after the measure-only approach and its risks are reviewed. |
 
