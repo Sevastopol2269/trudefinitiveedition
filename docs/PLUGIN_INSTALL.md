@@ -38,8 +38,9 @@ Current status matters when choosing what to test:
 - **TruAspect:** the imported v21 camera path has an owner-reported in-game verification. The owner confirms credits
   have worked correctly for a long time; they are not an outstanding aspect test. Some non-credit DLC and other UI
   cases remain open. See [the feature notes](../plugins/TruAspect/README.md).
-- **TruFlashShadow:** this snapshot is not a verified release; the 0.7.4 reattach attempt failed in game. Its INIs
-  are disabled by default, and the Xbox profile is unverified.
+- **TruFlashShadow:** the owner-tested GOG `B270_acqua` result used the Xbox-accurate profile with ASI 0.7.1.
+  The checked-in 0.7.4 source/config has not had a parity regression test; keep its INIs disabled. See
+  [the feature notes](../plugins/TruFlashShadow/README.md).
 - **TruShadowRes:** this snapshot is experimental and unconfirmed in game; its INI is disabled by default.
 
 Do not treat the disabled experimental configurations as ready-to-use profiles.
