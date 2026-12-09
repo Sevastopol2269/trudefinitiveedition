@@ -14,6 +14,7 @@ port or parity changes with the upstream maintainers; keep base-game enhancement
 |---|---|---|
 | TruAspect | v24g source, INI, build script, and feature notes | Owner-confirmed on the tested GOG 1.1 executable: all FMVs work; 21:9/32:9 choices are available in both selectors; pause and sub-menu dimming, including tailoring/concept-art menus, works at both ratios. D-4 is complete. The UI tick worker's pointer checks do not eliminate a possible object-lifetime race. Steam compatibility is unverified. |
 | TruFlashShadow | Source 0.7.4, test INI, and Xbox profile | Owner-tested on GOG `B270_acqua` with the Xbox-accurate profile on ASI 0.7.1: `StaticAllCast=0` removes the hard cut, and stock zone behavior matches Xbox. The checked-in 0.7.4 source/config has not had a parity regression test; its INIs remain disabled. Lara/body/gear exclusion is ongoing and not implemented; Steam is untested. |
+| TruShadowHD | Experimental 0.16 source, diagnostic 0.16d source, and default-stock INI | Owner-reported improvement at Scale=4 on GOG, but a controlled Scale=1 versus Scale=4 comparison is still needed. Some areas remain poor; performance and earlier VRAM readings are not fully characterized. No binary is included; Steam is untested. See [the findings](./SHADOW_RESOLUTION_HD.md). |
 | TruShadowRes | Source 0.3 and INI | Offline-checked draft, disabled by default, not confirmed in game. Enlarging the atlas caused doubled shadows due to shader filter spacing; `BigAtlas` and `SunSize` remain off. |
 | TruFrameStep | Not imported in this batch | The separate D-6 record describes a compiled and statically validated 0.1 draft that has never been installed or run. Revisit only after the measure-only approach and its risks are reviewed. |
 
@@ -47,6 +48,12 @@ The other imported plugins use Visual Studio 2022 Build Tools:
 ```bat
 call plugins\build_plugin.cmd TruFlashShadow
 call plugins\build_plugin.cmd TruShadowRes
+```
+
+TruShadowHD is an experimental 32-bit MinGW build, separate from the aggregate build:
+
+```bat
+call plugins\TruShadowHD\build.cmd
 ```
 
 The aggregate `plugins\build_all.cmd` uses both toolchains and writes x86 build outputs under the ignored `build\`

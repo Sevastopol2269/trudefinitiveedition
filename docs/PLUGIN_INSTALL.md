@@ -42,6 +42,9 @@ Current status matters when choosing what to test:
 - **TruFlashShadow:** the owner-tested GOG `B270_acqua` result used the Xbox-accurate profile with ASI 0.7.1.
   The checked-in 0.7.4 source/config has not had a parity regression test; keep its INIs disabled. See
   [the feature notes](../plugins/TruFlashShadow/README.md).
+- **TruShadowHD:** experimental 0.16 source with owner-reported Scale=4 improvement, but a controlled A/B test is
+  still needed and some areas remain poor. The checked-in INI defaults to stock `Scale=1`; no ASI is included.
+  See [the test findings](./SHADOW_RESOLUTION_HD.md).
 - **TruShadowRes:** this snapshot is experimental and unconfirmed in game; its INI is disabled by default.
 
 Do not treat the disabled experimental configurations as ready-to-use profiles.
