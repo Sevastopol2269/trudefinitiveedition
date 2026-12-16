@@ -16,7 +16,7 @@ Shadow resolution plugin for Tomb Raider: Underworld PC. Replaces TruShadowRes, 
 From the repository root: `call plugins\build_plugin.cmd TruShadowHD`.
 
 ## Status (levels)
-- **In game:** the INI is installed on the tester's game folder. Nobody has reported a result for this build in these notes, and the installed ASI version is not confirmed.
+- **In game:** the owner reports the shadows work with this INI on the GOG build. The shadows are not finished: more work is needed. The installed ASI version is not confirmed.
 - **Offline:** the 0.16e crash fix is the same code as in 0.16e, according to the source header. Not rebuilt or re-tested in this commit.
 - **Not tested:** the Steam build, a full DLC 1 and DLC 2 playthrough, and other `Scale` values.
 
