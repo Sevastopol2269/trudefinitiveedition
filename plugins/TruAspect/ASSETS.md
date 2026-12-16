@@ -10,12 +10,14 @@ TruAspect can replace three pieces of art with ultrawide versions. The images ar
 | `zoom_21x9.png` | `TruAspect\Zoom\zoom_21x9.png` | `[ZoomOverlay] Image21x9=` | Zoom / binocular lens art at 21:9. RGBA, any size; scaled to 1024x512 |
 | `zoom_32x9.png` | `TruAspect\Zoom\zoom_32x9.png` | `[ZoomOverlay] Image32x9=` | Same, at 32:9 |
 
-## Stock reference (not included)
+## Stock reference (fork only)
 
-`TruAspect\PDA\pda_stock_1280x720.png` is the stock PDA art. TruAspect reads it to check the PDA background it found, so the PDA feature stays off if it is missing. It is game art, so this repository does not include it. Copy it from your own game files with your own extraction, then place it at the path above.
+`PDA\pda_stock_1280x720.png` is the game's stock PDA art. TruAspect uses it only for the PDA background (`[PdaBackground] StockReference=`): it checks the PDA texture against it, and the PDA feature stays off if it is missing. The zoom overlay does not use it; a missing zoom image just gives the stock look.
+
+**This file is included in this fork only.** It is game art, so it must not go to the upstream repository. The upstream PR should leave out `PDA/pda_stock_1280x720.png` and explain that users take it from their own game files.
 
 ## Status
 
 - Files and INI keys: taken from the tester's installed `TruAspect.ini` and `TruAspect.asi` strings.
 - In game: reported by the tester on their own install. Not verified by this repository.
-- Not in this commit: the PNG files themselves. They are added separately, because they are binary art files.
+- Included in this fork: the three modded PNGs and the stock PDA reference, under `PDA/` and `Zoom/`.
