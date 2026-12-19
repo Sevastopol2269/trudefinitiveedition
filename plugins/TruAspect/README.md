@@ -17,14 +17,18 @@ See [ASSETS.md](ASSETS.md) for the asset and composition details.
 
 ## Build
 
-The source builds with MSVC 2022 Build Tools and mingw32.
+The C++ source builds with MSVC 2022 Build Tools and mingw32. No compiled `.asi` is included in this repository.
+
+## Compose the artwork
+
+The command below writes `PDA` and `Zoom` under the game's `TruAspect` folder, matching the paths in `TruAspect.ini`:
 
 ```powershell
 python tools/tru_aspect_art.py compose --pda-raw <path-to-pda_bg_1280.raw> --lens <path-to-player-lens-texture> --out <game-folder>\TruAspect
 ```
 
-The composer rebuilds the final PNGs locally from the player's own stock textures and the side-only strips. The lens image must be supplied separately; automatic extraction from `g_binoculars.drm` is not included.
+The composer rebuilds the final PNGs locally from the player's own stock textures and the side-only strips. The lens image must be supplied separately; automatic extraction from `g_binoculars.drm` is not included. Relative jump/call displacements in `sites.json` are resolved at runtime, so their final bytes depend on the plugin's load address.
 
 ## Test status
 
-Owner-confirmed on GOG 1.1: a fresh launch without `pda_stock_1280x720.png` worked for the PDA and zoom overlay. Steam and other configurations are not verified.
+Owner-confirmed on the GOG 1.1 base game, without the port core: a fresh launch with `pda_stock_1280x720.png` renamed worked for the PDA and zoom overlay. Other TruAspect features, Steam, and the port core were not tested in that run.
