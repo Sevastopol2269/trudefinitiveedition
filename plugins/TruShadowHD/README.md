@@ -20,7 +20,7 @@ From the repository root: `call plugins\build_plugin.cmd TruShadowHD`.
 ## Runtime evidence and limits
 - The latest local GOG log (2026-12-20) records 0.19e at 3x, the `CreatePixelShader` hook, shader rescaling, and atlas packing in `l3_caverns_start`.
 - The same log contains one `ERROR: no probe device - shaders NOT rescaled` startup. It does not record an ASI hash or prove visual quality.
-- The fixed executable signatures in `sites.json` match the local GOG 1.1 executable. The stage-52 core gate has not been run.
+- The extras gate passes against the local installed GOG executable (18 catalogued core sites; no complete catalog profile). Stage-52 core compatibility remains unverified.
 - `sites.json` covers fixed `tru.exe` patch sites. The `CreatePixelShader` hook is found dynamically in `d3d9.dll`, and the area-name string is read from runtime game state.
 - Not verified: Steam, a full DLC 1/2 playthrough, other `Scale` values, or the open per-level tuning items in `LEVEL_TUNING.md`.
 
