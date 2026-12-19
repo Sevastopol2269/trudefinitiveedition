@@ -9,6 +9,7 @@ TruAspect v25 provides ultrawide PDA and binocular zoom support without publishi
 - side-only PDA and zoom strips
 - `strips/recipe.json`
 - `tools/tru_aspect_art.py`
+- `plugins/TruAspect/sites.json` (expected signatures and patch descriptions)
 
 The stock PDA file `pda_stock_1280x720.png` is no longer read. The plugin recognizes that texture using 96 sample pixels built into the source. No stock file or finished PNG is stored in this repository.
 
@@ -19,10 +20,10 @@ See [ASSETS.md](ASSETS.md) for the asset and composition details.
 The source builds with MSVC 2022 Build Tools and mingw32.
 
 ```powershell
-python tools/tru_aspect_art.py compose --pda-raw <path-to-pda_bg_1280.raw> --lens <path-to-lens-texture> --out <output-directory>
+python tools/tru_aspect_art.py compose --pda-raw <path-to-pda_bg_1280.raw> --lens <path-to-player-lens-texture> --out <game-folder>\TruAspect
 ```
 
-The composer rebuilds the final PNGs locally from the player's own stock textures and the side-only strips.
+The composer rebuilds the final PNGs locally from the player's own stock textures and the side-only strips. The lens image must be supplied separately; automatic extraction from `g_binoculars.drm` is not included.
 
 ## Test status
 

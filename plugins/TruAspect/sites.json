@@ -1,0 +1,166 @@
+{
+  "sites": [
+    {
+      "va": "0x6dcb40",
+      "len": 28,
+      "orig": "833d18eaed00027308830518eaed0001c3c70518eaed0000000000c3",
+      "writes": true,
+      "when": "always (signature/bound); AspectMenu.SortAscending=1 (hook)",
+      "what": "Aspect-cycle next routine; max-choice byte at +0x06 is extended from 2 to 4.",
+      "new": "With SortAscending=1: E9 <rel32> at +0..+4; byte +0x06=04. Otherwise only byte +0x06=04.",
+      "calls": []
+    },
+    {
+      "va": "0x6dcb60",
+      "len": 28,
+      "orig": "833d18eaed00007608832d18eaed0001c3c70518eaed0002000000c3",
+      "writes": true,
+      "when": "always (signature/bound); AspectMenu.SortAscending=1 (hook)",
+      "what": "Aspect-cycle previous routine; max-choice byte at +0x17 is extended from 2 to 4.",
+      "new": "With SortAscending=1: E9 <rel32> at +0..+4; byte +0x17=04. Otherwise only byte +0x17=04.",
+      "calls": []
+    },
+    {
+      "va": "0x6dcbe0",
+      "len": 5,
+      "orig": "a118eaed00",
+      "writes": true,
+      "when": "always",
+      "what": "Aspect-choice label getter.",
+      "new": "E9 <rel32-to-AspectChoiceLabel>."
+    },
+    {
+      "va": "0x479b13",
+      "len": 42,
+      "orig": "2bc3741e83e801740f83e801751cc744242c803e0000eb12c744242c71450000eb08c744242c15340000",
+      "writes": true,
+      "when": "always",
+      "what": "Three-choice aspect-index to ratio map.",
+      "new": "E9 <rel32-to-AspectApplyMap> followed by 37 NOP bytes.",
+      "calls": ["0x479b3d"]
+    },
+    {
+      "va": "0x51f13f",
+      "len": 9,
+      "orig": "56e81be5ffff83c434",
+      "writes": true,
+      "when": "always",
+      "what": "Setup aspect combo finalization.",
+      "new": "E9 <rel32-to-AddSetupAspectChoices> followed by 4 NOP bytes.",
+      "calls": ["0x51e030", "0x51d660", "0x51f148"]
+    },
+    {
+      "va": "0x51f100",
+      "len": 57,
+      "orig": "6815340000688ca48400681704000056e81befffff68724500006884a48400681704000056e806efffff68803e0000687ca484006817040000",
+      "writes": true,
+      "when": "AspectMenu.SortAscending=1",
+      "what": "Setup dialog's 16:9 and 16:10 entries are swapped to order the ratios by width.",
+      "new": "6815340000688ca48400681704000056e81befffff68803e0000687ca48400681704000056e806efffff68724500006884a484006817040000"
+    },
+    {
+      "va": "0x478250",
+      "len": 5,
+      "orig": "83ec0cd905",
+      "writes": true,
+      "when": "AspectMenu.RememberUltrawide=1",
+      "what": "AspectRatio to display-selector index conversion.",
+      "new": "E9 <rel32-to-AspectIndexNearest>."
+    },
+    {
+      "va": "0x5a6f90",
+      "len": 6,
+      "orig": "81ec94000000",
+      "writes": true,
+      "when": "always",
+      "what": "UIRenderImage bind hook; re-applies registered UI scaling.",
+      "new": "E9 <rel32-to-UiRenderImageBindHook> 90.",
+      "calls": ["0x5a6f96"]
+    },
+    {
+      "va": "0x527840",
+      "len": 5,
+      "orig": "538b5c2408",
+      "writes": true,
+      "when": "PdaBackground.Enable=1",
+      "what": "Engine texture-bind hook for PDA recognition and replacement.",
+      "new": "E9 <rel32-to-PdaEngineTextureHook>."
+    },
+    {
+      "va": "0x502820",
+      "len": 6,
+      "orig": "558bec83e4f0",
+      "writes": true,
+      "when": "Reticle.Fix=1 or MenuDim.Fix=1 or ZoomOverlay.Fix=1 or Cursor.Fix=1 or Debug.LogTextures=1",
+      "what": "Batch constructor hook for reticle, cursor, menu dim, and zoom quad handling.",
+      "new": "E9 <rel32-to-batch-constructor stub> 90."
+    },
+    {
+      "va": "0x502ff0",
+      "len": 6,
+      "orig": "558bec83e4f0",
+      "writes": true,
+      "when": "Debug.LogTextures=1",
+      "what": "Debug-only second batch-constructor hook.",
+      "new": "E9 <rel32-to-debug batch-constructor stub> 90."
+    },
+    {
+      "va": "0x502cb0",
+      "len": 6,
+      "orig": "558bec83e4f0",
+      "writes": true,
+      "when": "Debug.LogTextures=1",
+      "what": "Debug-only batch-draw hook.",
+      "new": "E9 <rel32-to-debug batch-draw stub> 90."
+    },
+    {
+      "va": "0x5cb0a8",
+      "len": 5,
+      "orig": "e823c80100",
+      "writes": true,
+      "when": "Cutscene.PerFrameFovMonitor=1",
+      "what": "Cutscene projection refresh FOV getter call.",
+      "new": "E8 <rel32-to-CutsceneProjectionFovHook>.",
+      "calls": ["0x5e78d0"]
+    },
+    {
+      "va": "0x5e78d0",
+      "len": 29,
+      "orig": "803dc8eee800007407d905c0eee800c38b0d3405e8008b018b5040ffe2",
+      "writes": false,
+      "when": "Cutscene.PerFrameFovMonitor=1",
+      "what": "Guard signature for the camera FOV getter.",
+      "new": "Unchanged; read-only signature guard."
+    },
+    {
+      "va": "0x513e2b",
+      "len": 5,
+      "orig": "e8a0ebffff",
+      "writes": true,
+      "when": "Cutscene.PerFrameFovMonitor=1",
+      "what": "Perspective-matrix builder call.",
+      "new": "E8 <rel32-to-CutsceneProjectionMatrixHook>.",
+      "calls": ["0x5129d0", "0x5e78d0"]
+    },
+    {
+      "va": "0x4a12b0",
+      "len": 8,
+      "orig": "8b4c24048a442408",
+      "writes": true,
+      "when": "FMV.UltrawideCrop=1",
+      "what": "Movie-open entry hook; records movie name and excludes credits.",
+      "new": "E9 <rel32-to-movie-entry stub> 90 90 90.",
+      "calls": ["0x4a12b8"]
+    },
+    {
+      "va": "0x4a128d",
+      "len": 14,
+      "orig": "6a0151526800200000e865e91100",
+      "writes": true,
+      "when": "FMV.UltrawideCrop=1",
+      "what": "Movie quad draw call hook for the supported base-game movies.",
+      "new": "E9 <rel32-to-movie-draw stub> followed by 9 NOP bytes.",
+      "calls": ["0x5bfc00", "0x4a129b"]
+    }
+  ]
+}
