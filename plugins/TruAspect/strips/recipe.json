@@ -1,0 +1,5 @@
+{
+  "pda_21x9":  {"canvas": [3109, 1312], "stock_size": [2326, 1312], "x": 390, "resampler": "bilinear"},
+  "zoom_21x9": {"canvas": [2731, 1152], "stock_size": [2048, 1152], "x": 342, "resampler": "bicubic"},
+  "zoom_32x9": {"canvas": [4096, 1152], "stock_size": [2048, 1152], "x": 1024, "resampler": "bicubic"}
+}

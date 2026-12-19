@@ -255,6 +255,41 @@ extern "C" const char *__cdecl AspectChoiceLabel() {
 // Entry is reached after the caller has loaded the selected aspect index in EAX.
 // Preserve the game's stack layout and continue at the first instruction after
 // its original three-choice conversion block.
+#ifdef _MSC_VER
+__declspec(naked) void AspectApplyMap() {
+    __asm {
+        sub eax, ebx
+        cmp eax, 0
+        je ratio_4_3
+        cmp eax, 1
+        je ratio_16_9
+        cmp eax, 2
+        je ratio_16_10
+        cmp eax, 3
+        je ratio_64_27
+        cmp eax, 4
+        je ratio_32_9
+        jmp continue_apply
+    ratio_4_3:
+        mov dword ptr [esp+2Ch], 13333
+        jmp continue_apply
+    ratio_16_9:
+        mov dword ptr [esp+2Ch], 17777
+        jmp continue_apply
+    ratio_16_10:
+        mov dword ptr [esp+2Ch], 16000
+        jmp continue_apply
+    ratio_64_27:
+        mov dword ptr [esp+2Ch], 23703
+        jmp continue_apply
+    ratio_32_9:
+        mov dword ptr [esp+2Ch], 35556
+    continue_apply:
+        mov ecx, 0479B3Dh
+        jmp ecx
+    }
+}
+#else
 __attribute__((naked, noinline, used)) void AspectApplyMap() {
     asm(".intel_syntax noprefix\n\t"
         "sub eax, ebx\n\t"
@@ -288,10 +323,35 @@ __attribute__((naked, noinline, used)) void AspectApplyMap() {
         "jmp ecx\n\t"
         ".att_syntax prefix\n\t");
 }
+#endif
 
 // The standalone setup dialog and the in-game display screen share this option
 // registration path. Existing entries stay in place; append the two ultrawide
 // choices before finalizing the combo box.
+#ifdef _MSC_VER
+__declspec(naked) void AddSetupAspectChoices() {
+    __asm {
+        push 23703
+        push offset kAspect21Label
+        push 0417h
+        push esi
+        mov eax, 051E030h
+        call eax
+        push 35556
+        push offset kAspect32Label
+        push 0417h
+        push esi
+        mov eax, 051E030h
+        call eax
+        push esi
+        mov eax, 051D660h
+        call eax
+        add esp, 054h
+        mov eax, 051F148h
+        jmp eax
+    }
+}
+#else
 __attribute__((naked, noinline, used)) void AddSetupAspectChoices() {
     asm(".intel_syntax noprefix\n\t"
         "push 23703\n\t"
@@ -314,6 +374,7 @@ __attribute__((naked, noinline, used)) void AddSetupAspectChoices() {
         "jmp eax\n\t"
         ".att_syntax prefix\n\t");
 }
+#endif
 
 int ReadConfigInt(const char *section, const char *key, int fallback);
 
@@ -646,8 +707,8 @@ volatile LONG g_pdaFeatureOn = 0;    // enabled and both images loaded
 volatile LONG g_pdaArtVersion = 0;
 LONG g_pdaAppliedVersion = -1;
 CRITICAL_SECTION g_pdaLock;
-uint32_t *g_pdaArt = nullptr, *g_pdaStock = nullptr, *g_pdaBackup = nullptr;
-char g_pdaArtPath[MAX_PATH] = {}, g_pdaStockPath[MAX_PATH] = {};
+uint32_t *g_pdaArt = nullptr, *g_pdaBackup = nullptr;
+char g_pdaArtPath[MAX_PATH] = {};
 IDirect3DBaseTexture9 *g_pdaTex = nullptr;
 struct PdaReject { void *p; DWORD t; };
 PdaReject g_pdaRej[32] = {};
@@ -663,15 +724,43 @@ bool PdaWantArt() {
 }
 
 // Mean abs BGR difference over a 12x8 grid of sample points.
-float PdaSignatureDiff(const BYTE *bits, int pitch, const uint32_t *ref) {
+// The stock PDA background is recognised by these 96 sampled pixels (B,G,R) only; no image of the
+// game art is read from disk or shipped. Sample point (i,j) is x=(2i+1)*1280/24, y=(2j+1)*720/16.
+const BYTE kPdaStockSig[96][3] = {
+    {65,57,48}, {64,57,48}, {41,41,44}, {41,41,44}, {41,41,44}, {41,41,44}, {41,41,44}, {41,41,44},
+    {41,41,44}, {41,41,44}, {60,54,45}, {61,55,45}, {15,15,15}, {58,50,43}, {32,24,20}, {25,19,16},
+    {31,22,20}, {24,17,15}, {24,18,15}, {24,19,15}, {24,17,15}, {25,19,15}, {63,55,47}, {15,15,15},
+    {10,10,10}, {28,28,25}, {16,13,10}, {12,10,8}, {12,10,8}, {12,10,8}, {12,10,8}, {12,10,8},
+    {13,11,8}, {16,13,10}, {25,25,23}, {10,10,10}, {5,5,5}, {30,28,26}, {2,1,1}, {2,1,1},
+    {2,1,1}, {2,1,1}, {2,1,1}, {3,1,1}, {2,1,1}, {2,1,1}, {30,28,26}, {5,5,5},
+    {3,3,3}, {34,31,28}, {5,4,3}, {5,4,3}, {5,4,3}, {7,5,4}, {5,4,3}, {5,4,3},
+    {5,4,3}, {5,4,3}, {30,26,25}, {3,3,3}, {10,10,10}, {30,29,26}, {15,12,10}, {18,14,12},
+    {14,11,9}, {14,11,9}, {14,11,9}, {14,11,9}, {14,11,9}, {15,12,10}, {33,31,27}, {10,10,10},
+    {17,17,17}, {28,27,25}, {255,173,125}, {255,173,125}, {255,173,125}, {255,173,125}, {255,173,125}, {255,173,125},
+    {255,173,125}, {255,173,125}, {24,24,22}, {17,17,17}, {22,21,19}, {108,52,18}, {20,20,17}, {19,18,17},
+    {20,20,18}, {22,23,20}, {20,19,18}, {20,20,18}, {19,19,17}, {20,19,18}, {22,22,20}, {22,22,20},
+};
+
+float PdaSignatureDiffSig(const BYTE *bits, int pitch, const BYTE (*sig)[3]) {
     float sum = 0.0f; int n = 0;
     for (int j = 0; j < 8; ++j) for (int i = 0; i < 12; ++i) {
         const int x = (i * 2 + 1) * kPdaW / 24, y = (j * 2 + 1) * kPdaH / 16;
         const BYTE *a = bits + y * pitch + x * 4;
-        const BYTE *b = reinterpret_cast<const BYTE *>(ref + y * kPdaW + x);
+        const BYTE *b = sig[j * 12 + i];
         sum += (fabsf(float(a[0]) - b[0]) + fabsf(float(a[1]) - b[1]) + fabsf(float(a[2]) - b[2])) / 3.0f; ++n;
     }
     return sum / n;
+}
+
+// Same comparison against a full image (used for the external art, which the user supplies).
+float PdaSignatureDiff(const BYTE *bits, int pitch, const uint32_t *ref) {
+    BYTE sig[96][3];
+    for (int j = 0; j < 8; ++j) for (int i = 0; i < 12; ++i) {
+        const int x = (i * 2 + 1) * kPdaW / 24, y = (j * 2 + 1) * kPdaH / 16;
+        const BYTE *b = reinterpret_cast<const BYTE *>(ref + y * kPdaW + x);
+        sig[j * 12 + i][0] = b[0]; sig[j * 12 + i][1] = b[1]; sig[j * 12 + i][2] = b[2];
+    }
+    return PdaSignatureDiffSig(bits, pitch, sig);
 }
 
 bool PdaWriteTexture(IDirect3DBaseTexture9 *tex, const uint32_t *src) {
@@ -703,7 +792,7 @@ void PdaInspect(IDirect3DBaseTexture9 *tex) {
         if (InterlockedExchange(&g_pdaNeedVerify, 0)) {
             D3DLOCKED_RECT lr = {};
             if (SUCCEEDED(static_cast<IDirect3DTexture9 *>(tex)->LockRect(0, &lr, nullptr, D3DLOCK_READONLY))) {
-                const float dStock = PdaSignatureDiff(static_cast<BYTE *>(lr.pBits), lr.Pitch, g_pdaStock);
+                const float dStock = PdaSignatureDiffSig(static_cast<BYTE *>(lr.pBits), lr.Pitch, kPdaStockSig);
                 const float dArt = g_pdaArt ? PdaSignatureDiff(static_cast<BYTE *>(lr.pBits), lr.Pitch, g_pdaArt) : 999.0f;
                 static_cast<IDirect3DTexture9 *>(tex)->UnlockRect(0);
                 if (dStock <= 5.0f) InterlockedExchange(&g_pdaArtApplied, 0);
@@ -739,7 +828,7 @@ void PdaInspect(IDirect3DBaseTexture9 *tex) {
     D3DLOCKED_RECT lr = {};
     bool match = false; float diff = 999.0f;
     if (SUCCEEDED(t->LockRect(0, &lr, nullptr, D3DLOCK_READONLY))) {
-        diff = PdaSignatureDiff(static_cast<BYTE *>(lr.pBits), lr.Pitch, g_pdaStock);
+        diff = PdaSignatureDiffSig(static_cast<BYTE *>(lr.pBits), lr.Pitch, kPdaStockSig);
         if (diff <= 5.0f) {
             match = true;
             if (!g_pdaBackup) g_pdaBackup = static_cast<uint32_t *>(malloc(kPdaW * kPdaH * 4));
@@ -822,17 +911,10 @@ bool PdaFileTime(const char *path, FILETIME *ft) {
     *ft = a.ftLastWriteTime; return true;
 }
 
-// Loads the stock reference once and (re)loads the art whenever the PNG changes on disk,
+// (Re)loads the art whenever the PNG changes on disk,
 // so a different background can be tried without restarting the game.
 DWORD WINAPI PdaAssetThread(LPVOID) {
     CoInitializeEx(nullptr, COINIT_MULTITHREADED);
-    uint32_t *stock = static_cast<uint32_t *>(malloc(kPdaW * kPdaH * 4));
-    if (!stock || !PdaLoadBgra(g_pdaStockPath, stock)) {
-        char line[400] = {};
-        sprintf_s(line, sizeof(line), "pda art: stock reference image missing/unreadable (%s); feature off", g_pdaStockPath);
-        Log(line); return 0;
-    }
-    g_pdaStock = stock;
     FILETIME last = {};
     bool loadedOnce = false, warned = false;
     for (;;) {
@@ -885,8 +967,7 @@ bool PdaResolvePath(const char *key, const char *fallback, char *out) {
 DWORD WINAPI PdaHookThread(LPVOID) {
     InitializeCriticalSection(&g_pdaLock);
     if (ReadConfigInt("PdaBackground", "Enable", 1) == 0) { Log("pda art: disabled by INI ([PdaBackground] Enable=0)"); return 0; }
-    if (!PdaResolvePath("Image", "TruAspect\\PDA\\pda_21x9.png", g_pdaArtPath) ||
-        !PdaResolvePath("StockReference", "TruAspect\\PDA\\pda_stock_1280x720.png", g_pdaStockPath)) return 0;
+    if (!PdaResolvePath("Image", "TruAspect\\PDA\\pda_21x9.png", g_pdaArtPath)) return 0;
     IUnknown *dev = nullptr;
     for (int i = 0; i < 1200 && !dev; ++i) { // wait up to 2 min for the renderer
         Sleep(100);
@@ -927,7 +1008,11 @@ DWORD WINAPI PdaHookThread(LPVOID) {
 constexpr DWORD kEngineSetTexture = 0x00527840;
 const BYTE kEngineSetTextureExpected[5] = {0x53, 0x8B, 0x5C, 0x24, 0x08};
 BYTE g_engineSetTextureOriginal[5] = {};
+#ifdef _MSC_VER
+typedef IDirect3DBaseTexture9 *(__thiscall *WrapperGetTexFn)(void *);
+#else
 typedef IDirect3DBaseTexture9 *(__attribute__((thiscall)) *WrapperGetTexFn)(void *);
+#endif
 
 // Debug aid ([Debug] LogTextures=1): log every distinct texture the engine binds, with size/format,
 // so a UI element (e.g. the aim reticle) can be isolated by what appears when it is shown.
@@ -965,6 +1050,33 @@ void DebugLogTexture(void *wrapper) {
                 g_reticleWrapper = wrapper; g_reticleSeenTick = GetTickCount(); g_scanRequest = 1;
                 char l2[120] = {}; sprintf_s(l2, sizeof(l2), "dbg reticle: aim reticle texture identified, wrapper %p", wrapper); Log(l2);
             }
+        }
+    }
+    // v24h debug: dump 1024x512 DXT textures (candidate zoom-view lens overlay) as DDS + CRC32 for asset tracing.
+    if (g_debugDump && d.Width == 1024 && d.Height == 512 && (d.Format == D3DFMT_DXT1 || d.Format == D3DFMT_DXT3 || d.Format == D3DFMT_DXT5)) {
+        static int s_ddsCount = 0;
+        const DWORD blk = (d.Format == D3DFMT_DXT1) ? 8 : 16;
+        const DWORD dataSize = (d.Width / 4) * (d.Height / 4) * blk;
+        D3DLOCKED_RECT lr = {};
+        if (s_ddsCount < 60 && SUCCEEDED(static_cast<IDirect3DTexture9 *>(tex)->LockRect(0, &lr, nullptr, D3DLOCK_READONLY))) {
+            DWORD crc = 0xFFFFFFFFu;
+            const BYTE *p = static_cast<const BYTE *>(lr.pBits);
+            for (DWORD i = 0; i < dataSize; ++i) { crc ^= p[i]; for (int b = 0; b < 8; ++b) crc = (crc >> 1) ^ (0xEDB88320u & (0u - (crc & 1u))); }
+            crc = ~crc;
+            char path[MAX_PATH] = {};
+            GetTempPathA(MAX_PATH, path); lstrcatA(path, "TruAspectDump\\"); CreateDirectoryA(path, nullptr);
+            char name[96] = {};
+            wsprintfA(name, "dxt_%ux%u_%08X_w%08X.dds", d.Width, d.Height, crc, reinterpret_cast<DWORD>(wrapper));
+            lstrcatA(path, name);
+            HANDLE f = CreateFileA(path, GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
+            if (f != INVALID_HANDLE_VALUE) {
+                DWORD hdr[32] = {};
+                hdr[0] = 0x20534444; hdr[1] = 124; hdr[2] = 0x81007; hdr[3] = d.Height; hdr[4] = d.Width; hdr[5] = dataSize;
+                hdr[19] = 32; hdr[20] = 4; hdr[21] = static_cast<DWORD>(d.Format); hdr[27] = 0x1000;
+                DWORD wr = 0; WriteFile(f, hdr, 128, &wr, nullptr); WriteFile(f, p, dataSize, &wr, nullptr); CloseHandle(f); ++s_ddsCount;
+            }
+            static_cast<IDirect3DTexture9 *>(tex)->UnlockRect(0);
+            char l3[220] = {}; sprintf_s(l3, sizeof(l3), "dbg dds: wrapper %p %ux%u fmt=%d crc32=%08lX saved %s", wrapper, d.Width, d.Height, static_cast<int>(d.Format), crc, name); Log(l3);
         }
     }
     if (g_debugDump && d.Format == D3DFMT_A8R8G8B8 && d.Width <= 128 && d.Height <= 128 && g_dumpCount < 400) {
@@ -1227,6 +1339,189 @@ constexpr DWORD kBatchCtor = 0x00502820;
 BYTE g_batchCtorOriginal[6] = {};
 volatile int g_reticleFix = 0;
 volatile int g_dimFix = 0;
+
+// ---- v24h: zoom (binocular) lens overlay ----------------------------------------------------------------
+// The lens art is a 1024x512 DXT5 texture (content signature below) drawn on a 16:9 quad at depth 45, so on
+// ultrawide it is pillarboxed. With [ZoomOverlay] images present, the texture is overwritten with the external
+// ultrawide art (BC3-encoded at load) and the quad is stretched to the full screen width. No image = stock.
+constexpr DWORD kZoomStockSig = 0xE31E620A;
+constexpr int kZoomW = 1024, kZoomH = 512, kZoomBytes = 1024 * 512;
+volatile int g_zoomFix = 0;
+volatile int g_cursorFix = 0, g_cursorAnchorPct = 0;   // [Cursor] Fix / AnchorPercent (0 = left edge fixed, 50 = centre)
+BYTE *g_zoomBlocks21 = nullptr, *g_zoomBlocks32 = nullptr;
+volatile DWORD g_zoomSig21 = 0, g_zoomSig32 = 0;
+char g_zoomPath21[MAX_PATH] = {}, g_zoomPath32[MAX_PATH] = {};
+BYTE *g_zoomBackup = nullptr;
+
+DWORD ZoomSig(const BYTE *p) {
+    DWORD h = 2166136261u;
+    for (int i = 0; i < kZoomBytes / 4; i += 16) h = (h ^ reinterpret_cast<const DWORD *>(p)[i]) * 16777619u;
+    return h;
+}
+const BYTE *ZoomActive() {   // art for the current aspect, or null (stock behaviour)
+    const DWORD config = *reinterpret_cast<volatile DWORD *>(kGraphicsConfig);
+    const DWORD ratio = config ? *reinterpret_cast<volatile DWORD *>(config + kGraphicsAspectOffset) : 0;
+    if (ratio >= 30000 && ratio <= 50000) return g_zoomBlocks32;
+    if (ratio > 20000 && ratio < 30000) return g_zoomBlocks21;
+    return nullptr;
+}
+bool ZoomLoadBgra(const char *path, uint32_t *out) {
+    wchar_t wide[MAX_PATH] = {};
+    if (!MultiByteToWideChar(CP_ACP, 0, path, -1, wide, MAX_PATH)) return false;
+    IWICImagingFactory *fac = nullptr;
+    if (FAILED(CoCreateInstance(CLSID_WICImagingFactory, nullptr, CLSCTX_INPROC_SERVER, IID_IWICImagingFactory,
+                                reinterpret_cast<void **>(&fac))) || !fac) return false;
+    IWICBitmapDecoder *dec = nullptr; IWICBitmapFrameDecode *frame = nullptr;
+    IWICFormatConverter *conv = nullptr; IWICBitmapScaler *scl = nullptr;
+    bool ok = false;
+    if (SUCCEEDED(fac->CreateDecoderFromFilename(wide, nullptr, GENERIC_READ, WICDecodeMetadataCacheOnDemand, &dec)) &&
+        SUCCEEDED(dec->GetFrame(0, &frame)) && SUCCEEDED(fac->CreateFormatConverter(&conv)) &&
+        SUCCEEDED(conv->Initialize(frame, GUID_WICPixelFormat32bppBGRA, WICBitmapDitherTypeNone, nullptr, 0.0, WICBitmapPaletteTypeCustom))) {
+        UINT w = 0, h = 0; conv->GetSize(&w, &h);
+        if (w == kZoomW && h == kZoomH) ok = SUCCEEDED(conv->CopyPixels(nullptr, kZoomW * 4, kZoomW * kZoomH * 4, reinterpret_cast<BYTE *>(out)));
+        else if (SUCCEEDED(fac->CreateBitmapScaler(&scl)) && SUCCEEDED(scl->Initialize(conv, kZoomW, kZoomH, WICBitmapInterpolationModeFant)))
+            ok = SUCCEEDED(scl->CopyPixels(nullptr, kZoomW * 4, kZoomW * kZoomH * 4, reinterpret_cast<BYTE *>(out)));
+    }
+    if (scl) scl->Release(); if (conv) conv->Release(); if (frame) frame->Release();
+    if (dec) dec->Release(); fac->Release();
+    return ok;
+}
+// BGRA8 (1024x512) -> BC3/DXT5 blocks. Range-fit colour endpoints, 8-step alpha.
+void ZoomEncodeBc3(const uint32_t *bgra, BYTE *out) {
+    for (int by = 0; by < kZoomH / 4; ++by) for (int bx = 0; bx < kZoomW / 4; ++bx) {
+        int r[16], g[16], b[16], a[16];
+        for (int i = 0; i < 16; ++i) {
+            const uint32_t p = bgra[(by * 4 + (i >> 2)) * kZoomW + bx * 4 + (i & 3)];
+            b[i] = p & 255; g[i] = (p >> 8) & 255; r[i] = (p >> 16) & 255; a[i] = p >> 24;
+        }
+        int amin = 255, amax = 0;
+        for (int i = 0; i < 16; ++i) { if (a[i] < amin) amin = a[i]; if (a[i] > amax) amax = a[i]; }
+        int pal[8]; pal[0] = amax; pal[1] = amin;
+        for (int i = 1; i < 7; ++i) pal[i + 1] = ((7 - i) * amax + i * amin) / 7;
+        unsigned long long bits = 0;
+        for (int i = 0; i < 16; ++i) {
+            int best = 0, bd = 1 << 30;
+            if (amax != amin) for (int k = 0; k < 8; ++k) { const int dd = (a[i] - pal[k]) * (a[i] - pal[k]); if (dd < bd) { bd = dd; best = k; } }
+            bits |= static_cast<unsigned long long>(best) << (3 * i);
+        }
+        BYTE *o = out + (by * (kZoomW / 4) + bx) * 16;
+        o[0] = static_cast<BYTE>(amax); o[1] = static_cast<BYTE>(amin);
+        for (int k = 0; k < 6; ++k) o[2 + k] = static_cast<BYTE>((bits >> (8 * k)) & 255);
+        int rmin = 255, gmin = 255, bmin = 255, rmax = 0, gmax = 0, bmax = 0, n = 0;
+        for (int i = 0; i < 16; ++i) if (a[i] >= 8) {
+            ++n;
+            if (r[i] < rmin) rmin = r[i]; if (r[i] > rmax) rmax = r[i];
+            if (g[i] < gmin) gmin = g[i]; if (g[i] > gmax) gmax = g[i];
+            if (b[i] < bmin) bmin = b[i]; if (b[i] > bmax) bmax = b[i];
+        }
+        if (!n) for (int i = 0; i < 16; ++i) {
+            if (r[i] < rmin) rmin = r[i]; if (r[i] > rmax) rmax = r[i];
+            if (g[i] < gmin) gmin = g[i]; if (g[i] > gmax) gmax = g[i];
+            if (b[i] < bmin) bmin = b[i]; if (b[i] > bmax) bmax = b[i];
+        }
+        const int ir = (rmax - rmin) >> 4, ig = (gmax - gmin) >> 4, ib = (bmax - bmin) >> 4;
+        rmax -= ir; gmax -= ig; bmax -= ib; rmin += ir; gmin += ig; bmin += ib;
+        unsigned c0 = ((rmax >> 3) << 11) | ((gmax >> 2) << 5) | (bmax >> 3);
+        unsigned c1 = ((rmin >> 3) << 11) | ((gmin >> 2) << 5) | (bmin >> 3);
+        if (c0 < c1) { const unsigned t = c0; c0 = c1; c1 = t; }
+        if (c0 == c1) { if (c0 < 0xFFFF) ++c0; else --c1; }
+        auto expand = [](unsigned c, int *rgb) { rgb[0] = ((c >> 11) & 31) * 255 / 31; rgb[1] = ((c >> 5) & 63) * 255 / 63; rgb[2] = (c & 31) * 255 / 31; };
+        int e0[3], e1[3]; expand(c0, e0); expand(c1, e1);
+        int cp[4][3];
+        for (int k = 0; k < 3; ++k) { cp[0][k] = e0[k]; cp[1][k] = e1[k]; cp[2][k] = (2 * e0[k] + e1[k]) / 3; cp[3][k] = (e0[k] + 2 * e1[k]) / 3; }
+        unsigned idx = 0;
+        for (int i = 0; i < 16; ++i) {
+            int best = 0, bd = 1 << 30;
+            for (int k = 0; k < 4; ++k) {
+                const int dr = r[i] - cp[k][0], dg = g[i] - cp[k][1], db = b[i] - cp[k][2];
+                const int dd = dr * dr + dg * dg + db * db;
+                if (dd < bd) { bd = dd; best = k; }
+            }
+            idx |= static_cast<unsigned>(best) << (2 * i);
+        }
+        o[8] = c0 & 255; o[9] = c0 >> 8; o[10] = c1 & 255; o[11] = c1 >> 8;
+        o[12] = idx & 255; o[13] = (idx >> 8) & 255; o[14] = (idx >> 16) & 255; o[15] = (idx >> 24) & 255;
+    }
+}
+bool ZoomResolvePath(const char *key, const char *fallback, char *out) {
+    char module[MAX_PATH] = {};
+    if (!GetModuleFileNameA(g_module, module, MAX_PATH)) return false;
+    char *slash = strrchr(module, '\\');
+    if (!slash) return false;
+    char ini[MAX_PATH] = {}, rel[MAX_PATH] = {};
+    strcpy_s(ini, MAX_PATH, module); strcpy_s(ini + (slash + 1 - module), MAX_PATH - static_cast<size_t>(slash + 1 - module), "TruAspect.ini");
+    GetPrivateProfileStringA("ZoomOverlay", key, fallback, rel, MAX_PATH, ini);
+    if (rel[1] == ':' || rel[0] == '\\') strcpy_s(out, MAX_PATH, rel);
+    else { *(slash + 1) = 0; sprintf_s(out, MAX_PATH, "%s%s", module, rel); }
+    return true;
+}
+// Loads (and hot-reloads) the zoom art PNGs. A missing file just means stock behaviour for that ratio.
+DWORD WINAPI ZoomAssetThread(LPVOID) {
+    CoInitializeEx(nullptr, COINIT_MULTITHREADED);
+    FILETIME last[2] = {}; bool warned[2] = {};
+    uint32_t *tmp = static_cast<uint32_t *>(malloc(kZoomW * kZoomH * 4));
+    if (!tmp) return 0;
+    for (;;) {
+        for (int w = 0; w < 2; ++w) {
+            const char *path = w ? g_zoomPath32 : g_zoomPath21;
+            WIN32_FILE_ATTRIBUTE_DATA at = {};
+            if (!GetFileAttributesExA(path, GetFileExInfoStandard, &at)) {
+                if (!warned[w]) { warned[w] = true; char l[400]; sprintf_s(l, sizeof(l), "zoom overlay: %s image not found (%s); stock", w ? "32:9" : "21:9", path); Log(l); }
+                continue;
+            }
+            if (CompareFileTime(&at.ftLastWriteTime, &last[w]) == 0) continue;
+            Sleep(150);
+            if (ZoomLoadBgra(path, tmp)) {
+                BYTE *blk = static_cast<BYTE *>(malloc(kZoomBytes));
+                if (blk) {
+                    ZoomEncodeBc3(tmp, blk);
+                    const DWORD sig = ZoomSig(blk);
+                    if (w) { g_zoomBlocks32 = blk; g_zoomSig32 = sig; } else { g_zoomBlocks21 = blk; g_zoomSig21 = sig; }   // old buffer leaked on purpose (render thread may read it)
+                    char l[200]; sprintf_s(l, sizeof(l), "zoom overlay: %s art loaded and encoded (sig %08lX)", w ? "32:9" : "21:9", sig); Log(l);
+                }
+            } else if (!warned[w]) { warned[w] = true; char l[400]; sprintf_s(l, sizeof(l), "zoom overlay: could not decode %s", path); Log(l); }
+            last[w] = at.ftLastWriteTime;
+        }
+        Sleep(500);
+    }
+    return 0;
+}
+// Called for every engine texture bind: finds the stock lens texture (or our art in it) and keeps it matching the ratio.
+void ZoomInspect(IDirect3DBaseTexture9 *tex) {
+    if (tex->GetType() != D3DRTYPE_TEXTURE) return;
+    IDirect3DTexture9 *t = static_cast<IDirect3DTexture9 *>(tex);
+    D3DSURFACE_DESC d = {};
+    if (FAILED(t->GetLevelDesc(0, &d)) || d.Width != kZoomW || d.Height != kZoomH || d.Format != D3DFMT_DXT5 ||
+        d.Pool == D3DPOOL_DEFAULT || t->GetLevelCount() != 1) return;
+    static IDirect3DBaseTexture9 *cacheTex[16] = {}; static DWORD cacheTick[16] = {}; static BYTE cacheOverlay[16] = {};
+    const DWORD now = GetTickCount();
+    int slot = -1;
+    for (int i = 0; i < 16; ++i) if (cacheTex[i] == tex) { slot = i; break; }
+    if (slot >= 0 && now - cacheTick[slot] < 1000) return;
+    if (slot < 0) { slot = static_cast<int>((now >> 4) & 15); for (int i = 0; i < 16; ++i) if (!cacheTex[i]) { slot = i; break; } }
+    cacheTex[slot] = tex; cacheTick[slot] = now; cacheOverlay[slot] = 0;
+    D3DLOCKED_RECT lr = {};
+    if (FAILED(t->LockRect(0, &lr, nullptr, D3DLOCK_READONLY))) return;
+    if (lr.Pitch != kZoomW / 4 * 16) { t->UnlockRect(0); return; }
+    const DWORD sig = ZoomSig(static_cast<const BYTE *>(lr.pBits));
+    const bool isStock = sig == kZoomStockSig;
+    const bool isArt = (g_zoomSig21 && sig == g_zoomSig21) || (g_zoomSig32 && sig == g_zoomSig32);
+    if (isStock && !g_zoomBackup) {
+        g_zoomBackup = static_cast<BYTE *>(malloc(kZoomBytes));
+        if (g_zoomBackup) memcpy(g_zoomBackup, lr.pBits, kZoomBytes);
+    }
+    t->UnlockRect(0);
+    if (!isStock && !isArt) return;
+    cacheOverlay[slot] = 1;
+    const BYTE *want = ZoomActive();
+    const BYTE *src = want ? want : (isArt ? g_zoomBackup : nullptr);
+    if (!src || (isArt && want && sig == ZoomSig(want))) return;
+    if (isStock && !want) return;
+    if (SUCCEEDED(t->LockRect(0, &lr, nullptr, 0))) {
+        memcpy(lr.pBits, src, kZoomBytes); t->UnlockRect(0);
+        static LONG once = 0; if (InterlockedIncrement(&once) <= 3) Log(want ? "zoom overlay: external art written into lens texture" : "zoom overlay: stock lens art restored");
+    }
+}
 struct QuadPatch { float z, kx; };
 QuadPatch g_qp[8]; volatile int g_qpN = 0;
 DWORD WINAPI QuadPatchThread(LPVOID) {
@@ -1272,6 +1567,23 @@ extern "C" void __cdecl BatchCtorHook(DWORD batch, const DWORD *args) {
             static LONG once = 0; if (InterlockedIncrement(&once) == 1) { char l[120]; sprintf_s(l, sizeof(l), "reticle fix: active, x scale %.4f (aspect %lu)", k, ar); Log(l); }
         }
     }
+    if (g_cursorFix && stride == 32 && prims == 1 && (flags & ~0xFu) == 0x10010040) {
+        // Mouse cursor sprite: a tiny quad (~0.03 x 0.04, screen-normalised) at depth -29.9 whose width is not corrected for wide aspects.
+        const float *s = reinterpret_cast<const float *>(src);
+        const float *s2 = reinterpret_cast<const float *>(src + 2 * 32);
+        const float cw = s2[0] - s[0], ch = s2[1] - s[1];
+        const DWORD ar = *reinterpret_cast<volatile DWORD *>(*reinterpret_cast<volatile DWORD *>(kGraphicsConfig) + kGraphicsAspectOffset);
+        if (ar >= 20000 && s[2] > -29.95f && s[2] < -29.85f && cw > 0.02f && cw < 0.05f && fabsf(ch) > 0.03f && fabsf(ch) < 0.06f) {
+            static BYTE curbuf[128];
+            const float k = (16.0f / 9.0f) / (static_cast<float>(ar) / 10000.0f);
+            const float minx = s[0] < s2[0] ? s[0] : s2[0];
+            const float ax = minx + fabsf(cw) * (static_cast<float>(g_cursorAnchorPct) / 100.0f);
+            memcpy(curbuf, reinterpret_cast<void *>(src), 128);
+            for (int v = 0; v < 4; ++v) { float *x = reinterpret_cast<float *>(curbuf + v * 32); *x = ax + (*x - ax) * k; }
+            const_cast<DWORD *>(args)[1] = reinterpret_cast<DWORD>(curbuf);
+            static LONG once = 0; if (InterlockedIncrement(&once) == 1) { char l[140]; sprintf_s(l, sizeof(l), "cursor fix: active, x scale %.4f anchor %d%% (aspect %lu)", k, static_cast<int>(g_cursorAnchorPct), ar); Log(l); }
+        }
+    }
     if (g_dimFix && stride == 32 && prims == 1 && (flags & ~0xFu) == 0x00010040) {
         // Pause/menu dim layer: a 40x40 quad at depth 100 that the engine fits to a fixed width, leaving the screen edges undimmed on ultrawide.
         const float *s = reinterpret_cast<const float *>(src);
@@ -1289,6 +1601,21 @@ extern "C" void __cdecl BatchCtorHook(DWORD batch, const DWORD *args) {
             for (int v = 0; v < 4; ++v) reinterpret_cast<float *>(dimbuf + v * 32)[0] *= k;
             const_cast<DWORD *>(args)[1] = reinterpret_cast<DWORD>(dimbuf);
             static LONG once = 0; if (InterlockedIncrement(&once) == 1) { char l[120]; sprintf_s(l, sizeof(l), "dim fix: active, x scale %.4f (aspect %lu)", k, ar); Log(l); }
+        }
+    }
+    if (g_zoomFix && stride == 32 && prims == 1 && (flags & ~0xFu) == 0x00010040) {
+        // Zoom (binocular) lens overlay: 16:9 quad (35.55 x 20.25) at depth 45; stretched to the full width once external art is loaded.
+        const float *s = reinterpret_cast<const float *>(src);
+        const float *s2 = reinterpret_cast<const float *>(src + 2 * 32);
+        const float zw = s2[0] - s[0], zh = s2[1] - s[1];
+        if (s[2] > 44.9f && s[2] < 45.1f && zw > 35.45f && zw < 35.65f && zh > 20.15f && zh < 20.35f && ZoomActive()) {
+            static BYTE zoombuf[128];
+            const DWORD ar = *reinterpret_cast<volatile DWORD *>(*reinterpret_cast<volatile DWORD *>(kGraphicsConfig) + kGraphicsAspectOffset);
+            const float k = (static_cast<float>(ar) / 10000.0f) / (16.0f / 9.0f);
+            memcpy(zoombuf, reinterpret_cast<void *>(src), 128);
+            for (int v = 0; v < 4; ++v) reinterpret_cast<float *>(zoombuf + v * 32)[0] *= k;
+            const_cast<DWORD *>(args)[1] = reinterpret_cast<DWORD>(zoombuf);
+            static LONG once = 0; if (InterlockedIncrement(&once) == 1) { char l[120]; sprintf_s(l, sizeof(l), "zoom overlay: quad stretch active, x scale %.4f (aspect %lu)", k, ar); Log(l); }
         }
     }
     if (g_qpN > 0 && stride == 32 && prims == 1) {   // debug live quad test: rescale X of quads at a given depth
@@ -1343,6 +1670,7 @@ bool InstallBatchCtorHook() {
 }
 
 volatile LONG g_sigArmed = 0;
+volatile LONG g_sigSmall = 0;   // %TEMP%\TruSigSmall.txt present: log only SMALL quads (cursor / small UI) instead of large ones
 extern DWORD g_sigSeen[1024]; extern volatile LONG g_sigLogged;
 DWORD WINAPI SigArmThread(LPVOID) {
     char path[MAX_PATH] = {};
@@ -1350,6 +1678,7 @@ DWORD WINAPI SigArmThread(LPVOID) {
     for (;;) {
         Sleep(150);
         const bool on = GetFileAttributesA(path) != INVALID_FILE_ATTRIBUTES;
+        { char sp[MAX_PATH] = {}; GetEnvironmentVariableA("TEMP", sp, sizeof(sp)); lstrcatA(sp, "\\TruSigSmall.txt"); g_sigSmall = GetFileAttributesA(sp) != INVALID_FILE_ATTRIBUTES; }
         if (on && !g_sigArmed) { memset(g_sigSeen, 0, sizeof(g_sigSeen)); g_sigLogged = 0; g_sigArmed = 1; Log("dbg sig ARMED"); }
         else if (!on && g_sigArmed) { g_sigArmed = 0; Log("dbg sig DISARMED"); }
     }
@@ -1358,12 +1687,13 @@ DWORD WINAPI SigArmThread(LPVOID) {
 // Debug: log each distinct batch signature once (both batch constructors) to identify full-screen UI quads.
 DWORD g_sigSeen[1024]; volatile LONG g_sigLogged = 0;
 void LogBatchSig(int cls, DWORD batch, DWORD src, DWORD stride, DWORD prims, DWORD flags, const float *m) {
-    if (!g_debugTex || !g_sigArmed || cls != 0 || !src || stride < 12 || stride > 64 || IsBadReadPtr(reinterpret_cast<void *>(src), stride * 3)) return;
+    if (!g_debugTex || !g_sigArmed || (cls != 0 && !g_sigSmall) || !src || stride < 12 || stride > 64 || IsBadReadPtr(reinterpret_cast<void *>(src), stride * 3)) return;
     const float *v0 = reinterpret_cast<const float *>(src);
-    {   // only large quads (full-screen style layers); skips animated small UI
+    {   // normally only large quads (full-screen style layers); in small mode only small ones (cursor etc.)
         const float *v2 = reinterpret_cast<const float *>(src + 2 * stride);
         const float w = v2[0] > v0[0] ? v2[0] - v0[0] : v0[0] - v2[0], hh = v2[1] > v0[1] ? v2[1] - v0[1] : v0[1] - v2[1];
-        if (w < 10.0f && hh < 10.0f) return;
+        const bool smallQuad = w < 10.0f && hh < 10.0f;
+        if (g_sigSmall ? !smallQuad : smallQuad) return;
     }
     DWORD h = 2166136261u;
     const float *va = reinterpret_cast<const float *>(src + stride);
@@ -1457,6 +1787,13 @@ extern "C" void __cdecl PdaEngineTextureHook(DWORD stage, void *wrapper, const D
             }
         }
     }
+    if (g_zoomFix && wrapper && !IsBadReadPtr(wrapper, 4)) {
+        void **zvt = *reinterpret_cast<void ***>(wrapper);
+        if (zvt && !IsBadReadPtr(zvt, 0x20)) {
+            IDirect3DBaseTexture9 *ztex = reinterpret_cast<WrapperGetTexFn>(zvt[6])(wrapper);
+            if (ztex && !IsBadReadPtr(ztex, 4)) ZoomInspect(ztex);
+        }
+    }
     const bool active = InterlockedCompareExchange(&g_pdaActive, 0, 0) != 0;
     if (active) {
         const LONG a = InterlockedIncrement(&activeCalls);
@@ -1484,7 +1821,15 @@ DWORD WINAPI PdaEngineHookThread(LPVOID) {
     g_debugDump = ReadConfigInt("Debug", "DumpSmall", 0);
     g_reticleFix = ReadConfigInt("Reticle", "Fix", 1);
     g_dimFix = ReadConfigInt("MenuDim", "Fix", 1);
-    if (g_reticleFix || g_dimFix || g_debugTex) Log(InstallBatchCtorHook() ? "batch-ctor hook installed (0x00502820)" : "batch-ctor hook FAILED");
+    g_cursorFix = ReadConfigInt("Cursor", "Fix", 1);
+    g_cursorAnchorPct = ReadConfigInt("Cursor", "AnchorPercent", 0);
+    g_zoomFix = ReadConfigInt("ZoomOverlay", "Fix", 1);
+    if (g_zoomFix && ZoomResolvePath("Image21x9", "TruAspect\\Zoom\\zoom_21x9.png", g_zoomPath21) &&
+        ZoomResolvePath("Image32x9", "TruAspect\\Zoom\\zoom_32x9.png", g_zoomPath32)) {
+        HANDLE zh = CreateThread(nullptr, 0, ZoomAssetThread, nullptr, 0, nullptr); if (zh) CloseHandle(zh);
+        Log("zoom overlay: enabled (images load from TruAspect\\Zoom; missing image = stock)");
+    } else g_zoomFix = 0;
+    if (g_reticleFix || g_dimFix || g_zoomFix || g_cursorFix || g_debugTex) Log(InstallBatchCtorHook() ? "batch-ctor hook installed (0x00502820)" : "batch-ctor hook FAILED");
     if (g_debugTex) { HANDLE sh = CreateThread(nullptr, 0, SigArmThread, nullptr, 0, nullptr); if (sh) CloseHandle(sh); sh = CreateThread(nullptr, 0, QuadPatchThread, nullptr, 0, nullptr); if (sh) CloseHandle(sh); }
     if (g_debugTex) { Log(InstallBatchCtorHookB() ? "debug: batch-ctor B hook installed (0x00502FF0)" : "debug: batch-ctor B hook FAILED"); }
     if (g_debugTex) {
@@ -1494,8 +1839,7 @@ DWORD WINAPI PdaEngineHookThread(LPVOID) {
         HANDLE dw = CreateThread(nullptr, 0, DebugWindowThread, nullptr, 0, nullptr); if (dw) CloseHandle(dw);
     }
     if (ReadConfigInt("PdaBackground", "Enable", 1) == 0) { Log("pda art: disabled by INI ([PdaBackground] Enable=0)"); return 0; }
-    if (!PdaResolvePath("Image", "TruAspect\\PDA\\pda_21x9.png", g_pdaArtPath) ||
-        !PdaResolvePath("StockReference", "TruAspect\\PDA\\pda_stock_1280x720.png", g_pdaStockPath)) return 0;
+    if (!PdaResolvePath("Image", "TruAspect\\PDA\\pda_21x9.png", g_pdaArtPath)) return 0;
     if (memcmp(reinterpret_cast<void *>(kEngineSetTexture), kEngineSetTextureExpected, 5) != 0) {
         Log("pda art: engine bind signature differs; feature off"); return 0;
     }
@@ -1546,7 +1890,7 @@ DWORD WINAPI UiScaleTickThread(LPVOID) {
             }
             if (!valid) { InterlockedExchange(&g_uiRegistry[i].obj, 0); continue; }
             if (kind == 1) {
-                // Universal loading_bg_* crop: +0xE4 = 1.5 at 32:9 (owner-verified on dungeon and Thailand 2026-11-30).
+                // Universal loading_bg_* crop: +0xE4 = 1.5 at 32:9 (owner-verified on dungeon and Thailand 2026-11-30; Mexico pending test).
                 // Other ratios write nothing, so unverified arts keep their stock E4. E0 untouched.
                 if (wide && ratio >= 30000) *reinterpret_cast<volatile float *>(obj + 0xE4) = 1.5f;
             } else if (kind == 2) {
@@ -1718,3 +2062,5 @@ BOOL WINAPI DllMain(HINSTANCE instance,DWORD reason,LPVOID) {
 extern "C" __declspec(dllexport) const char *TruAspectVersion() {
     return "TruAspect 1.0 (per-frame cutscene aspect guard and preserved FOV)";
 }
+
+
