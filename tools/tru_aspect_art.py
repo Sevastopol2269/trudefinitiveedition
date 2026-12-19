@@ -12,7 +12,7 @@ import numpy as np
 from PIL import Image, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
-STRIPS = os.path.join(HERE, "..", "strips")
+STRIPS = os.path.join(HERE, "..", "plugins", "TruAspect", "strips")
 RS = {"bilinear": Image.BILINEAR, "bicubic": Image.BICUBIC}
 
 def load_pda_raw(p):
