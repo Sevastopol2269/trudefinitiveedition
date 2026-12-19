@@ -49,15 +49,18 @@ Notes:
 - Unit prefixes seen: l1, l2, l4, l5. Nothing logged for any other level.
 - Gaps: no sun was logged indoors on the ship; the Thailand boat deck has not been logged in a two-sun layout with F7.
 
-## Diagnostic keys (0.19 build, not in the 0.19e INI)
-These keys were used for tuning and are only in the 0.19 build with `Keys=1`:
+## Diagnostic keys (disabled by default)
+These keys are available in the source and were used for tuning. Keep `Keys=0` for a normal install:
 - F8: select the next light (flashlight skipped). Its shadows go blocky for about 1.2 s.
 - F6: step the selected light down (planned: /2, /4).
 - F5: swap which sun gets `SunBand`.
 - F7: log state (`iso keys:` lines in `TruShadowHD.log`). Ctrl+F7 resets.
 - Overrides and the swap clear on area change.
 
-Keys are useful for finding which light is the bad shadow. Turn `Keys=0` for a normal install.
+Keys are useful for finding which light is the bad shadow. Normal-install INI and source defaults are now `Keys=0`.
+
+## Latest runtime log
+The local GOG log last modified 2026-12-20 contains repeated 0.19e startup entries at Scale 3, shader-rescaling and atlas-pack messages, and layouts for `l3_caverns_start`. One startup reports `ERROR: no probe device - shaders NOT rescaled`; later entries show the hook and shader rescaling working. This confirms runtime activity, not visual quality or a clean startup on every run. The installed ASI hash is not recorded.
 
 ## Open items
 - Per-level scale: the plugin already reads the unit name. The rule "Mediterranean at 2x, flashlight 1x" is not built.

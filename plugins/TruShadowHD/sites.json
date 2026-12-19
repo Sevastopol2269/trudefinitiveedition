@@ -1,0 +1,42 @@
+{
+  "sites": [
+    {
+      "va": "0x0050458b",
+      "len": 5,
+      "orig": "bb00100000",
+      "writes": true,
+      "when": "Scale>1",
+      "what": "Guarded atlas-width instruction; replace its immediate with 4096*Scale"
+    },
+    {
+      "va": "0x00504590",
+      "len": 5,
+      "orig": "bd000c0000",
+      "writes": true,
+      "when": "Scale>1",
+      "what": "Guarded atlas-height instruction; replace its immediate with 3072*Scale"
+    },
+    {
+      "va": "0x00504800",
+      "len": 6,
+      "orig": "81ec0c080000",
+      "writes": true,
+      "when": "Scale>1",
+      "what": "Guarded atlas-packer prologue; install inline jump to HookPack",
+      "calls": [
+        "0x00504806"
+      ]
+    },
+    {
+      "va": "0x00504f3c",
+      "len": 5,
+      "orig": "e8af660000",
+      "writes": true,
+      "when": "SunFirst=1 and signature matches",
+      "what": "Guarded shadow-size request call; redirect to HookSize, otherwise use uniform layout",
+      "calls": [
+        "0x0050b5f0"
+      ]
+    }
+  ]
+}

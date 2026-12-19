@@ -354,7 +354,7 @@ bool PlaceAll(const unsigned *size, const bool *used, unsigned *px, unsigned *py
 // F8 selects the next light (never the flashlight) and shows its shadows blocky for a moment. F6 steps the selected
 // light's shadow size down (planned, /2, /4). F5 swaps which sun gets SunBand in a two-sun scene. F7 logs the state,
 // Ctrl+F7 resets. Overrides and the swap clear when the area changes.
-int g_keys = 1, g_sel = 0, g_swap = 0;
+int g_keys = 0, g_sel = 0, g_swap = 0;
 DWORD g_flashUntil = 0;
 struct Ovr { DWORD light; unsigned div; } g_ovr[16];
 char g_area[40];
@@ -601,7 +601,7 @@ void Install(HMODULE self) {
     g_spotScale = GetPrivateProfileIntA("ShadowHD", "SpotScale", 2, g_log);
     g_flashScale = GetPrivateProfileIntA("ShadowHD", "FlashScale", 1, g_log);
     g_flashDiv = GetPrivateProfileIntA("ShadowHD", "FlashDiv", 1, g_log);
-    g_keys = GetPrivateProfileIntA("ShadowHD", "Keys", 1, g_log);
+    g_keys = GetPrivateProfileIntA("ShadowHD", "Keys", 0, g_log);
     memcpy(dot, ".log", 5);
     if (g_scale == 1) {
         Log("Scale=1: stock shadows, nothing patched");

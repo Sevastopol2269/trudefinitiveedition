@@ -3,22 +3,26 @@
 Shadow resolution plugin for Tomb Raider: Underworld PC. Replaces TruShadowRes, which is abandoned.
 
 ## What it does
-- Scales the real-time shadow atlas and the shadow slots by `Scale` (INI: 1, 2, 3 or 4), keeping the stock layout and light choice.
-- Rescales the hard-coded atlas constants in shadow pixel shaders and uses a 16-sample filter (`Soften=1`).
-- Priority settings: `SunFirst`, `SunBand`, `SpotScale`, `FlashScale`.
+- Scales the real-time shadow atlas by `Scale` (INI: 1, 2, 3 or 4) and assigns slots according to the sun, spot and flashlight settings.
+- Rescales hard-coded atlas constants in shadow pixel shaders and uses the configured soften filter.
+- `SunFirst=1` enables the sun-first layout; unexpected layouts fall back to uniform scaling.
+- Diagnostic tuning keys are off by default (`Keys=0`).
 
 ## Files
-- `TruShadowHD.cpp`: the 0.19e source. Its header says it is 0.19 plus the 0.16e `CreatePixelShader` fallback, which fixes a DLC 2 crash in `dlc_yggdrasil_hall02`. Dated 14 Dec 2026.
-- `TruShadowHD.ini`: the INI installed on the tester's game folder, with `Scale=3`.
+- `TruShadowHD.cpp`: 0.19e source, including the 0.16e `CreatePixelShader` fallback for the reported DLC 2 crash in `dlc_yggdrasil_hall02`.
+- `TruShadowHD.ini`: normal-install settings (`Scale=3`; diagnostic keys disabled).
+- `sites.json`: guarded executable patch sites for the extras gate.
 - No built ASI is included.
 
 ## Build
 From the repository root: `call plugins\build_plugin.cmd TruShadowHD`.
 
-## Status (levels)
-- **In game:** the owner reports the shadows work with this INI on the GOG build. The shadows are not finished: more work is needed. The installed ASI version is not confirmed.
-- **Offline:** the 0.16e crash fix is the same code as in 0.16e, according to the source header. Not rebuilt or re-tested in this commit.
-- **Not tested:** the Steam build, a full DLC 1 and DLC 2 playthrough, and other `Scale` values.
+## Runtime evidence and limits
+- The latest local GOG log (2026-12-20) records 0.19e at 3x, the `CreatePixelShader` hook, shader rescaling, and atlas packing in `l3_caverns_start`.
+- The same log contains one `ERROR: no probe device - shaders NOT rescaled` startup. It does not record an ASI hash or prove visual quality.
+- The fixed executable signatures in `sites.json` match the local GOG 1.1 executable. The stage-52 core gate has not been run.
+- `sites.json` covers fixed `tru.exe` patch sites. The `CreatePixelShader` hook is found dynamically in `d3d9.dll`, and the area-name string is read from runtime game state.
+- Not verified: Steam, a full DLC 1/2 playthrough, other `Scale` values, or the open per-level tuning items in `LEVEL_TUNING.md`.
 
 ## Install
 Back up the game's existing `TruShadowHD.asi` and `TruShadowHD.ini` first. Then copy in the built ASI and this INI. To roll back, restore the backup.
