@@ -1,4 +1,4 @@
-# TruShadowHD 0.19e: per-level tuning
+# TruShadowHD 0.19h: per-level tuning
 
 Evidence levels: **in game** (seen by the owner in the game), **offline** (checked by a tool or the code), **hypothesis** (not yet tested).
 
@@ -59,8 +59,8 @@ These keys are available in the source and were used for tuning. Keep `Keys=0` f
 
 Keys are useful for finding which light is the bad shadow. Normal-install INI and source defaults are now `Keys=0`.
 
-## Latest runtime log
-The local GOG log last modified 2026-12-20 contains repeated 0.19e startup entries at Scale 3, shader-rescaling and atlas-pack messages, and layouts for `l3_caverns_start`. One startup reports `ERROR: no probe device - shaders NOT rescaled`; later entries show the hook and shader rescaling working. This confirms runtime activity, not visual quality or a clean startup on every run. The installed ASI hash is not recorded.
+## Latest runtime state
+Owner notes record 0.19h in game at Scale 3, SoftRadius 1, SpotScale 2, SunBand 4096, SunBandOther 2048, and FlashScale/FlashDiv 1. The per-area `Overrides` list was used for selected spots in `l2_shrineroom`, `dlc_dungeonhallb`, and `l3_chapel`. This is limited runtime evidence, not a full regression pass; the installed ASI hash is not recorded.
 
 ## Open items
 - Per-level scale: the plugin already reads the unit name. The rule "Mediterranean at 2x, flashlight 1x" is not built.
@@ -72,4 +72,6 @@ The local GOG log last modified 2026-12-20 contains repeated 0.19e startup entri
 - The Steam build is untested.
 
 ## Install
-Use `Scale=3`, `SunFirst=1`, `SunBand=4096`, `SunBandOther=2048`, `SpotScale=2`, `FlashScale=1`, `FlashDiv=1`, as in `TruShadowHD.ini`. Keep a backup of the previous ASI before replacing it.
+The checked-in INI defaults to `Scale=2` for lower memory use. The owner's tested tuning used `Scale=3`,
+`SunFirst=1`, `SunBand=4096`, `SunBandOther=2048`, `SpotScale=2`, `FlashScale=1`, `FlashDiv=1`, and
+`SoftRadius=1`. `Overrides` is empty by default. Keep a backup of the previous ASI before any future install.

@@ -22,7 +22,7 @@
 
 namespace {
 
-const char kVersion[] = "0.7.4";
+const char kVersion[] = "0.7.6 StockUnits";
 const DWORD kCallSite = 0x00509756;                 // call 0x5050c0 (RenderShadowMaps) in the frame function
 const BYTE kCallBytes[] = {0xe8, 0x65, 0xb9, 0xff, 0xff};
 const DWORD kRenderShadowMaps = 0x005050c0;
@@ -102,6 +102,20 @@ volatile LONG g_excluded = 0;
 float g_fovScale = 1.0f;   // 0.6c: flashlight shadow-view field of view x this (instance +0x70 from light +0xb8)
 volatile LONG g_fovLogged = 0;
 const DWORD kZoneJe = 0x006b17f6;   // 74 0c  je 0x6b1804 (mode 1) after cmp byte [0xed00aa],0
+// 0.7.6 StockUnits: stream unit ids (GameTracker +0xc0 = [0xe7f148], as TruMenu's kUnitId) in which AllZones=2 is switched off
+// again: the stock je at kZoneJe is restored while Lara is in such a unit, so bright zones there use mode 1 (point only,
+// no flashlight shadows) exactly like the Xbox; dark zones in the unit keep their stock spot set. Elsewhere AllZones=2 stays.
+// The mode changes by itself when the je is restored or removed, so the game's own 1 <-> 2 transition re-attaches the spot.
+const DWORD kUnitId = 0x00e7f148;
+DWORD g_stockIds[32]; int g_stockCount = 0; bool g_stockActive = false, g_zoneJeNopped = false; DWORD g_lastUnit = 0xffffffffUL;
+volatile LONG g_stockSwitches = 0;
+void SetZoneJe(bool nop) {   // nop: je removed (AllZones=2); else the stock `74 0c` is restored
+    DWORD oz;
+    if (!VirtualProtect(reinterpret_cast<void *>(kZoneJe), 2, PAGE_EXECUTE_READWRITE, &oz)) return;
+    *reinterpret_cast<WORD *>(kZoneJe) = nop ? 0x9090 : 0x0c74;
+    VirtualProtect(reinterpret_cast<void *>(kZoneJe), 2, oz, &oz);
+    FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void *>(kZoneJe), 2);
+}
 
 int g_enabled = 1, g_forceVisible = 0, g_addToShadowList = 1, g_addToAll = 1, g_staticAll = 1, g_diag = 1, g_logLevel = 1;
 volatile LONG g_added = 0;
@@ -154,7 +168,22 @@ void __stdcall BeforeShadowPass(DWORD scene) {
         if (n) Log(1, "unflagged batch pass bits (value:seen/forced, last 600 frames):%s", b);
     }
     if (!g_enabled || !scene) return;
-    if (g_zoneReattach) {
+    if (g_stockCount && g_zoneJeNopped) {
+        __try {
+            DWORD id = *reinterpret_cast<volatile DWORD *>(kUnitId);
+            bool stock = false;
+            for (int i = 0; i < g_stockCount; ++i) if (g_stockIds[i] == id) { stock = true; break; }
+            if (id != g_lastUnit) {
+                g_lastUnit = id;
+                Log(1, "StockUnits: stream unit id %lu -> %s", id, stock ? "STOCK zone behaviour (je restored)" : "forced shadows (AllZones=2)");
+            }
+            if (stock != g_stockActive) { SetZoneJe(!stock); g_stockActive = stock; InterlockedIncrement(&g_stockSwitches); }
+        } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+    if (g_zoneReattach && g_stockActive) {
+        __try { g_lastZone = *reinterpret_cast<volatile BYTE *>(kZoneFlag); g_haveLara = false; g_reattachPending = 0; g_reattachCheck = 0; } __except (EXCEPTION_EXECUTE_HANDLER) {}
+    }
+    if (g_zoneReattach && !g_stockActive) {
         __try {
             BYTE z = *reinterpret_cast<volatile BYTE *>(kZoneFlag);
             DWORD *mode = reinterpret_cast<DWORD *>(kModeCur);
@@ -537,6 +566,17 @@ void Install() {
     g_reattachRetries = GetPrivateProfileIntA("FlashShadow", "ReattachRetries", 2, ini);
     if (g_reattachRetries < 0) g_reattachRetries = 0; if (g_reattachRetries > 5) g_reattachRetries = 5;
     {
+        char b[256]; GetPrivateProfileStringA("FlashShadow", "StockUnits", "", b, sizeof(b), ini);
+        g_stockCount = 0;
+        for (char *p = b; *p && g_stockCount < 32; ) {
+            while (*p == ' ' || *p == ',') ++p;
+            if (!*p) break;
+            char *e = p; unsigned long v = strtoul(p, &e, 10);
+            if (e == p) { ++p; continue; }
+            g_stockIds[g_stockCount++] = static_cast<DWORD>(v); p = e;
+        }
+    }
+    {
         char b[32];
         GetPrivateProfileStringA("FlashShadow", "ExcludeNearRadius", "0", b, sizeof(b), ini);
         g_excludeR = static_cast<float>(atof(b));
@@ -636,6 +676,8 @@ void Install() {
             VirtualProtect(reinterpret_cast<void *>(kZoneJe), 2, oz, &oz);
             FlushInstructionCache(GetCurrentProcess(), reinterpret_cast<void *>(kZoneJe), 2);
             Log(0, "AllZones=2: flashlight always mode 2 (spot set, as in dark zones): je at 0x%08lx removed", kZoneJe);
+            g_zoneJeNopped = true;
+            if (g_stockCount) Log(0, "StockUnits: %d stream unit id(s) use stock zone behaviour (je restored while Lara is in them)", g_stockCount);
         } else {
             Log(0, "AllZones refused: bytes differ at 0x%08lx", kZoneJe);
         }

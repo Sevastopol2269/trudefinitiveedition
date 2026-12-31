@@ -108,6 +108,7 @@ Per-area detail: [docs/STATUS.md](docs/STATUS.md). Changes since B138: [CHANGELO
 
 - **GOG version.** Not supported by the installer, which refuses it on purpose. Research, tools and test results (DLC1 to the credits, DLC2 played, B272–B274 confirmed) are in [work/ws/gog/README.md](work/ws/gog/README.md).
 - **Flashlight shadows.** `TruFlashShadow`, an ASI plugin that gives the PC flashlight the Xbox 360's real-time shadows. It patches memory only, so removing the `.asi` restores the stock game. Tested on GOG, **not on Steam**: every patch site is byte-checked and stays off on a mismatch. Source and open issues: [work/ws/flashlight_shadow/REPORT.md](work/ws/flashlight_shadow/REPORT.md). No built `.asi` is published yet.
+- **Other shadow prototypes.** [TruShadowHD](plugins/TruShadowHD/README.md), [TruBlobShadow](plugins/TruBlobShadow/README.md), and [TruLightPrio](plugins/TruLightPrio/README.md) are experimental, source-only snapshots. They are not part of the installer; Steam compatibility is unverified. See [manual build/install limits](docs/PLUGIN_INSTALL.md).
 - **Contributing.** Coding agents and contributors start from [AGENTS.md](AGENTS.md), which also says which project a change belongs to (port, parity, tools, qol, enhancement).
 
 ## Credits

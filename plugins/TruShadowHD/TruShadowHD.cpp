@@ -18,6 +18,10 @@ const DWORD kAtlasW = 0x0050458b, kAtlasH = 0x00504590, kPacker = 0x00504800;
 char g_log[MAX_PATH];
 unsigned g_scale = 4;
 int g_soften = 1;
+int g_softR = 1;                 // 0.19h: filter footprint in stock texels (1 = current sharp; = Scale matches stock softness)
+struct SpotOvr { char area[40]; int ord; unsigned size; };
+SpotOvr g_ov[16];                // 0.19h: per-area spot overrides, ini Overrides=area:spot:size,area:spot:size,..
+int g_nov = 0;
 volatile LONG g_shaders = 0, g_patched = 0, g_wide = 0, g_packs = 0;
 
 void Log(const char *s, long a = 0, long b = 0) {
@@ -43,7 +47,7 @@ float Factor(float v) {
     if (a == 4096.0f || a == 3072.0f) return s;
     const float t[] = {1.f / 8192, 1.f / 6144, 1.f / 4096, 1.f / 3072, 3.f / 8192, 2.f / 4096};
     for (float x : t)
-        if (fabsf(a - x) < 2e-7f) return 1.0f / s;
+        if (fabsf(a - x) < 2e-7f) return static_cast<float>(g_softR) / s;
     return 1.0f;
 }
 
@@ -116,7 +120,7 @@ DWORD *Widen(DWORD *code) {
     std::vector<DWORD> out;
     out.push_back(code[0]);
     for (int k = 0; k < 5; ++k) {
-        float v[4] = {(k & 1 ? 1.f : -1.f) / aw, (k & 2 ? 1.f : -1.f) / ah, 0, 0};
+        float v[4] = {(k & 1 ? 1.f : -1.f) * g_softR / aw, (k & 2 ? 1.f : -1.f) * g_softR / ah, 0, 0};
         if (k == 4) v[0] = v[1] = v[2] = v[3] = 0.25f;
         out.push_back(0x05000051);
         out.push_back(0xa00f0000 | K[k]);
@@ -354,7 +358,7 @@ bool PlaceAll(const unsigned *size, const bool *used, unsigned *px, unsigned *py
 // F8 selects the next light (never the flashlight) and shows its shadows blocky for a moment. F6 steps the selected
 // light's shadow size down (planned, /2, /4). F5 swaps which sun gets SunBand in a two-sun scene. F7 logs the state,
 // Ctrl+F7 resets. Overrides and the swap clear when the area changes.
-int g_keys = 0, g_sel = 0, g_swap = 0;
+int g_keys = 1, g_sel = 0, g_swap = 0;
 DWORD g_flashUntil = 0;
 struct Ovr { DWORD light; unsigned div; } g_ovr[16];
 char g_area[40];
@@ -460,6 +464,11 @@ bool SunFirstLayout(DWORD self, unsigned n, int lights) {
     bool flash[32] = {};
     for (int k = 0; k < lights; ++k) flash[k] = g_types[k] == 1 && IsFlashlight(g_lights[k]);
     IsoKeys(lights, flash, suns);
+    int spotOrd[32] = {};   // 0.19h: 1-based ordinal among non-flashlight spots, stable when the flashlight or a sun changes the light order
+    for (int k = 0, c = 0; k < lights && k < 32; ++k)
+        if (g_types[k] == 1 && !flash[k]) spotOrd[k] = ++c;
+    char ovArea[40];
+    ReadArea(ovArea);
     const int prio = (g_swap && suns > 1) ? firstSun : lastSun;
     unsigned size[16] = {};
     bool used[16] = {};
@@ -469,7 +478,11 @@ bool SunFirstLayout(DWORD self, unsigned n, int lights) {
         unsigned s;
         if (g_types[k] == 2) s = (suns == 1 || k == prio) ? g_sunBand : g_sunBandOther;
         else if (flash[k]) s = stock * g_flashScale / (g_flashDiv ? g_flashDiv : 1);
-        else s = stock * g_spotScale;
+        else {
+            s = stock * g_spotScale;
+            for (int q = 0; q < g_nov; ++q)
+                if (k < 32 && g_ov[q].ord == spotOrd[k] && !strcmp(ovArea, g_ov[q].area)) s = g_ov[q].size;
+        }
         if (s < 64 || s > 4096 || (s & (s - 1))) return false;
         size[i] = s;
         used[i] = true;
@@ -601,7 +614,27 @@ void Install(HMODULE self) {
     g_spotScale = GetPrivateProfileIntA("ShadowHD", "SpotScale", 2, g_log);
     g_flashScale = GetPrivateProfileIntA("ShadowHD", "FlashScale", 1, g_log);
     g_flashDiv = GetPrivateProfileIntA("ShadowHD", "FlashDiv", 1, g_log);
-    g_keys = GetPrivateProfileIntA("ShadowHD", "Keys", 0, g_log);
+    g_keys = GetPrivateProfileIntA("ShadowHD", "Keys", 1, g_log);
+    g_softR = GetPrivateProfileIntA("ShadowHD", "SoftRadius", 1, g_log);
+    if (g_softR < 1) g_softR = 1;
+    if (g_softR > 4) g_softR = 4;
+    {
+        char list[512] = {};
+        GetPrivateProfileStringA("ShadowHD", "Overrides", "", list, sizeof list, g_log);
+        for (char *tok = strtok(list, ", "); tok && g_nov < 16; tok = strtok(nullptr, ", ")) {
+            char *c1 = strchr(tok, ':');
+            char *c2 = c1 ? strchr(c1 + 1, ':') : nullptr;
+            if (!c2) continue;
+            *c1 = *c2 = 0;
+            const int ord = atoi(c1 + 1);
+            const unsigned sz = static_cast<unsigned>(atoi(c2 + 1));
+            if (!tok[0] || ord < 1 || sz < 128 || sz > 4096 || (sz & (sz - 1)) || strlen(tok) >= sizeof g_ov[0].area) continue;
+            strcpy(g_ov[g_nov].area, tok);
+            g_ov[g_nov].ord = ord;
+            g_ov[g_nov].size = sz;
+            ++g_nov;
+        }
+    }
     memcpy(dot, ".log", 5);
     if (g_scale == 1) {
         Log("Scale=1: stock shadows, nothing patched");
@@ -644,7 +677,7 @@ void Install(HMODULE self) {
             Log("size-request site not as expected: uniform scaling only");
         }
     }
-    Log("TruShadowHD 0.19e installed: atlas %ldx%ld (0.16e fallback: refused patched shaders -> rescaled only -> stock)", w, h);
+    Log("TruShadowHD 0.19h installed: atlas %ldx%ld (0.16e fallback: refused patched shaders -> rescaled only -> stock)", w, h);
     CreateThread(nullptr, 0, HookThread, nullptr, 0, nullptr);
 }
 }  // namespace
